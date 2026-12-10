@@ -11,5 +11,5 @@ data class ContentItem(
     val title: String,
     val sections: List<ContentSection>,
     val audio: AudioInfo? = null,
-    val source: ContentSource? = null
+    val sources: List<ContentSource> = emptyList()
 )
