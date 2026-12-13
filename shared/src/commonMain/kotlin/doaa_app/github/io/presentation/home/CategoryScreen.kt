@@ -22,9 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import doaa_app.github.io.presentation.component.glass.GlassCard
@@ -151,94 +149,3 @@ fun CategoryScreen(
         }
     }
 }
-
-/*
-@Composable
-fun CategoryScreen(
-    type: String,
-    searchQuery: String,
-    onOpenContent: (String, String, String) -> Unit,
-    viewModel: ContentViewModel = koinViewModel()
-) {
-    val contents by viewModel.contents.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-
-    // دریافت دسته‌بندی‌ها در صورت نیاز
-    LaunchedEffect(Unit) {
-        viewModel.loadContents()
-    }
-
-    val category = contents.firstOrNull { it.type == type }
-
-    when {
-        isLoading && contents.isEmpty() -> {
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-
-        category == null -> {
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (contents.isEmpty()) {
-                        "محتوایی برای نمایش وجود ندارد."
-                    } else {
-                        "دسته‌بندی موردنظر پیدا نشد."
-                    }
-                )
-            }
-        }
-
-
-        else -> {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = category.items,
-                    key = { it.id }
-                ) { item ->
-
-                    var isFavorite by remember(item.id) {
-                        mutableStateOf(false)
-                    }
-
-                    GlassCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onOpenContent(type, item.id, item.title)
-                            },
-                        isFavorite = isFavorite,
-                        onFavoriteClick = {
-                            isFavorite = !isFavorite
-                        }
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-
-                }
-            }
-        }
-
-    }
-}*/
