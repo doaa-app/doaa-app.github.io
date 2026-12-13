@@ -222,14 +222,24 @@ fun MainScreen(
                         else -> BottomBarItem.HOME
                     },
                     onItemSelected = { item ->
-                        val route = when (item) {
-                            BottomBarItem.HOME -> AppRoute.Home
-                            BottomBarItem.FAVORITES -> AppRoute.Favorites
-                            BottomBarItem.RECENT -> AppRoute.History
-                            BottomBarItem.SETTINGS -> AppRoute.Settings
+                        // جلوگیری از اجرای مجدد صفحه فعال.
+                        val isCurrentItem = when (item) {
+                            BottomBarItem.HOME -> isHome
+                            BottomBarItem.FAVORITES -> isFavorites
+                            BottomBarItem.RECENT -> isHistory
+                            BottomBarItem.SETTINGS -> isSettings
                         }
 
-                        navController.navigateToRoot(route)
+                        if (!isCurrentItem) {
+                            val route = when (item) {
+                                BottomBarItem.HOME -> AppRoute.Home
+                                BottomBarItem.FAVORITES -> AppRoute.Favorites
+                                BottomBarItem.RECENT -> AppRoute.History
+                                BottomBarItem.SETTINGS -> AppRoute.Settings
+                            }
+
+                            navController.navigateToRoot(route)
+                        }
                     },
                     modifier = Modifier.padding(
                         horizontal = 16.dp,
@@ -245,12 +255,12 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .pointerInput(Unit) {
+                /*.pointerInput(Unit) {
                     detectTapGestures {
                         focusManager.clearFocus()
                         keyboardController?.hide()
                     }
-                }
+                }*/
         ) {
             AppNavigation(
                 navController = navController,
