@@ -10,6 +10,18 @@ import doaa_app.github.io.core.di.initKoin
 fun main() {
     initKoin()
 
+    // آماده‌سازی SDK ایتا پیش از شروع رابط کاربری.
+    val connected = initializeEitaaWebApp()
+    println("Eitaa SDK available: $connected")
+
+    ComposeViewport {
+        App()
+    }
+}
+/*
+fun main() {
+    initKoin()
+
     ComposeViewport {
         LaunchedEffect(Unit) {
             val connected = initializeEitaaWebApp()
@@ -18,4 +30,4 @@ fun main() {
 
         App()
     }
-}
+}*/

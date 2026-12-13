@@ -1,26 +1,23 @@
 package doaa_app.github.io.presentation.main
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -29,12 +26,16 @@ import androidx.navigation.toRoute
 import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
+import doaa_app.github.io.hideEitaaBackButton
 import doaa_app.github.io.presentation.component.glass.BottomBarItem
 import doaa_app.github.io.presentation.component.glass.GlassBottomBar
 import doaa_app.github.io.presentation.component.glass.GlassSearchBar
 import doaa_app.github.io.presentation.component.glass.GlassTopBar
 import doaa_app.github.io.presentation.component.glass.GlassTopBarMode
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
+import doaa_app.github.io.registerEitaaBackButtonCallback
+import doaa_app.github.io.showEitaaBackButton
+import doaa_app.github.io.unregisterEitaaBackButtonCallback
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -104,6 +105,34 @@ fun MainScreen(
     val isHistory = destination?.hasRoute<AppRoute.History>() == true
     val isSettings = destination?.hasRoute<AppRoute.Settings>() == true
     val isContentDetail = destination?.hasRoute<AppRoute.ContentDetail>() == true
+
+    // هماهنگ‌سازی دکمه برگشت بومی ایتا با صفحه فعلی.
+    LaunchedEffect(isHome) {
+        if (isHome) {
+            hideEitaaBackButton()
+        } else {
+            showEitaaBackButton()
+        }
+    }
+    // نگهداری آخرین منطق بازگشت برای callback دکمه بومی ایتا.
+    val currentBackAction = rememberUpdatedState {
+        if (isFavorites || isHistory || isSettings) {
+            navController.navigateToRoot(AppRoute.Home)
+        } else {
+            navController.popBackStack()
+        }
+    }
+
+// اتصال و مدیریت چرخه عمر رویداد دکمه برگشت ایتا.
+    DisposableEffect(navController) {
+        registerEitaaBackButtonCallback {
+            currentBackAction.value()
+        }
+
+        onDispose {
+            unregisterEitaaBackButtonCallback()
+        }
+    }
 
     // دریافت اطلاعات مسیر صفحه مطالعه
     val contentRoute = if (isContentDetail) {
@@ -255,12 +284,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                /*.pointerInput(Unit) {
-                    detectTapGestures {
-                        focusManager.clearFocus()
-                        keyboardController?.hide()
-                    }
-                }*/
+
         ) {
             AppNavigation(
                 navController = navController,
