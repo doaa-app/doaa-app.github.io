@@ -1,0 +1,286 @@
+package doaa_app.github.io.presentation.main
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import doaa_app.github.io.core.navigation.AppNavigation
+import doaa_app.github.io.core.navigation.AppRoute
+import doaa_app.github.io.core.navigation.navigateToRoot
+import doaa_app.github.io.presentation.component.glass.BottomBarItem
+import doaa_app.github.io.presentation.component.glass.GlassBottomBar
+import doaa_app.github.io.presentation.component.glass.GlassSearchBar
+import doaa_app.github.io.presentation.component.glass.GlassTopBar
+import doaa_app.github.io.presentation.component.glass.GlassTopBarMode
+import doaa_app.github.io.presentation.viewmodel.ContentViewModel
+import org.koin.compose.viewmodel.koinViewModel
+
+/**
+ * مدیریت پوسته اصلی، نوارها و مسیریابی صفحات برنامه.
+ */
+@Composable
+fun MainScreen(
+    homeScreen: @Composable (
+        searchQuery: String,
+        onOpenCategory: (String) -> Unit,
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
+    favoritesScreen: @Composable () -> Unit,
+    historyScreen: @Composable () -> Unit,
+    settingsScreen: @Composable () -> Unit,
+    categoryScreen: @Composable (
+        type: String,
+        searchQuery: String,
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
+    contentDetailScreen: @Composable (
+        type: String,
+        id: String
+    ) -> Unit,
+    isDarkTheme: Boolean = false,
+    onThemeClick: () -> Unit = {}
+) {
+
+    // ایجاد کنترلر و وضعیت‌های مشترک صفحات
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+
+    val isHome = destination?.hasRoute<AppRoute.Home>() == true
+    val isCategory = destination?.hasRoute<AppRoute.Category>() == true
+    // نگهداری مستقل عبارت جست‌وجو برای خانه و دسته‌بندی.
+    var homeSearchQuery by rememberSaveable { mutableStateOf("") }
+    var categorySearchQuery by rememberSaveable { mutableStateOf("") }
+
+    val searchQuery = when {
+        isHome -> homeSearchQuery
+        isCategory -> categorySearchQuery
+        else -> ""
+    }
+    // پاک‌کردن جست‌وجوی دسته‌بندی هنگام بازگشت به خانه.
+    LaunchedEffect(isHome) {
+        if (isHome) {
+            categorySearchQuery = ""
+        }
+    }
+
+    // نگهداری شماره حدیث فعلی هنگام جابه‌جایی بین صفحات.
+    var currentHadithIndex by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    // دریافت اطلاعات احادیث برای نمایش در صفحه خانه
+    val contentViewModel: ContentViewModel = koinViewModel()
+    val appContents by contentViewModel.contents.collectAsState()
+
+    LaunchedEffect(Unit) {
+        contentViewModel.loadContents()
+    }
+
+
+    val isFavorites = destination?.hasRoute<AppRoute.Favorites>() == true
+    val isHistory = destination?.hasRoute<AppRoute.History>() == true
+    val isSettings = destination?.hasRoute<AppRoute.Settings>() == true
+    val isContentDetail = destination?.hasRoute<AppRoute.ContentDetail>() == true
+
+    // دریافت اطلاعات مسیر صفحه مطالعه
+    val contentRoute = if (isContentDetail) {
+        backStackEntry?.toRoute<AppRoute.ContentDetail>()
+    } else {
+        null
+    }
+
+    val showBottomBar = !isContentDetail
+    val showSearchBar = isHome || isCategory
+
+
+    // تعیین حالت نوار بالا بر اساس صفحه فعلی.
+    val topBarMode = when {
+        isContentDetail -> GlassTopBarMode.READER
+        isCategory -> GlassTopBarMode.LIST
+        isFavorites -> GlassTopBarMode.FAVORITES
+        isHistory -> GlassTopBarMode.HISTORY
+        isSettings -> GlassTopBarMode.SETTINGS
+        else -> GlassTopBarMode.ROOT
+    }
+
+    // تعیین عنوان متناسب با صفحه فعلی
+    val title = when {
+        isHome -> "دعا"
+        isFavorites -> "علاقه‌مندی‌ ها"
+        isHistory -> "بازدید اخیر"
+        isSettings -> "تنظیمات"
+        isCategory -> categoryTitle(
+            backStackEntry?.toRoute<AppRoute.Category>()?.type
+        )
+
+        isContentDetail -> contentRoute?.title.orEmpty()
+        else -> "دعا"
+    }
+
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    // بستن صفحه‌کلید هنگام تغییر مسیر
+    LaunchedEffect(destination) {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            Column(
+                modifier = Modifier.padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 12.dp
+                )
+            ) {
+                // نمایش نوار بالای متناسب با صفحه فعلی.
+                GlassTopBar(
+                    title = title,
+                    mode = topBarMode,
+                    isDarkTheme = isDarkTheme,
+                    onThemeClick = onThemeClick,
+                    showMosqueIcon = isHome,
+                    onBackClick = {
+                        if (isFavorites || isHistory || isSettings) {
+                            navController.navigateToRoot(AppRoute.Home)
+                        } else {
+                            navController.popBackStack()
+                        }
+                    },
+                    onReaderSettingsClick = {}
+                )
+
+                // نمایش حدیث روز فقط در صفحه خانه.
+                if (isHome) {
+                    HadithTicker(
+                        contents = appContents,
+                        currentIndex = currentHadithIndex,
+                        onIndexChange = { currentHadithIndex = it },
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+
+                if (showSearchBar) {
+                    GlassSearchBar(
+                        query = searchQuery,
+                        onQueryChange = {
+                            if (isHome) {
+                                homeSearchQuery = it
+                            } else if (isCategory) {
+                                categorySearchQuery = it
+                            }
+                        },
+                        modifier = Modifier.padding(
+                            start = 0.dp,
+                            end = 0.dp,
+                            top = if (isCategory) 30.dp else 20.dp,
+                            bottom = 8.dp
+                        ),
+                        placeholder = if (isCategory) {
+                            "جست‌وجو در این دسته..."
+                        } else {
+                            "جست‌وجو در دعا ها و دسته‌بندی‌ ها..."
+                        }
+                    )
+                }
+
+            }
+        },
+        bottomBar = {
+            if (showBottomBar) {
+                GlassBottomBar(
+                    selectedItem = when {
+                        isFavorites -> BottomBarItem.FAVORITES
+                        isHistory -> BottomBarItem.RECENT
+                        isSettings -> BottomBarItem.SETTINGS
+                        else -> BottomBarItem.HOME
+                    },
+                    onItemSelected = { item ->
+                        val route = when (item) {
+                            BottomBarItem.HOME -> AppRoute.Home
+                            BottomBarItem.FAVORITES -> AppRoute.Favorites
+                            BottomBarItem.RECENT -> AppRoute.History
+                            BottomBarItem.SETTINGS -> AppRoute.Settings
+                        }
+
+                        navController.navigateToRoot(route)
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = 16.dp,
+                        vertical = 8.dp
+                    )
+                )
+            }
+        }
+    ) { innerPadding ->
+
+        // نمایش صفحات داخل فضای باقی‌مانده از Scaffold
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    }
+                }
+        ) {
+            AppNavigation(
+                navController = navController,
+                searchQuery = searchQuery,
+                homeScreen = homeScreen,
+                favoritesScreen = favoritesScreen,
+                historyScreen = historyScreen,
+                settingsScreen = settingsScreen,
+                categoryScreen = categoryScreen,
+                contentDetailScreen = contentDetailScreen
+            )
+        }
+    }
+}
+
+// تبدیل شناسه دسته‌بندی به عنوان فارسی
+private fun categoryTitle(type: String?): String {
+    return when (type) {
+        "dua" -> "دعا ها"
+        "ziyarat" -> "زیارت‌ نامه ‌ها"
+        "munajat" -> "مناجات‌ ها"
+        "azkar" -> "اذکار و تسبیحات"
+        "taqibat" -> "تعقیبات نماز"
+        "daily_amal" -> "اعمال روزانه و هفتگی"
+        "monthly_amal" -> "اعمال ماه ها و مناسبت ها"
+        "mustahab_namaz" -> "نماز های مستحبی"
+        "hirz" -> "حرز ها و تعویذات"
+        "adab" -> "آداب و اعمال دینی"
+        "surah" -> "سوره ها و آیات منتخب"
+        "hadith" -> "احادیث"
+        else -> "دسته‌بندی"
+    }
+}

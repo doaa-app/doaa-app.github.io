@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import doaa_app.github.io.data.model.ContentItem
 import doaa_app.github.io.data.repository.ContentRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,18 +24,32 @@ class ContentDetailViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private var loadingJob: Job? = null
+    private var currentContentKey: String? = null
+
     /**
-     * دریافت محتوای موردنظر بر اساس نوع دسته و شناسه.
+     * دریافت محتوای موردنظر و لغو بارگذاری قبلی در صورت نیاز.
      */
     fun loadContent(type: String, id: String) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            _content.value = null
+        val contentKey = "$type:$id"
 
+        if (currentContentKey == contentKey) return
+
+        currentContentKey = contentKey
+        loadingJob?.cancel()
+
+        _content.value = null
+        _isLoading.value = true
+
+        loadingJob = viewModelScope.launch {
             try {
                 _content.value = repository.getItemById(type, id)
+            } catch (exception: CancellationException) {
+                throw exception
             } finally {
-                _isLoading.value = false
+                if (currentContentKey == contentKey) {
+                    _isLoading.value = false
+                }
             }
         }
     }

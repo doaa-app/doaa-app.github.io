@@ -28,7 +28,8 @@ class ContentRepository(
         "mustahab_namaz" to "mustahabnamaz.json",
         "hirz" to "hirz.json",
         "adab" to "adab.json",
-        "surah" to "surahs.json"
+        "surah" to "surahs.json",
+        "hadith" to "hadiths.json"
     )
 
     /**

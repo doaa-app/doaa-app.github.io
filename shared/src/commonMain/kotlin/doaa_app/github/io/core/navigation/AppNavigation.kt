@@ -1,0 +1,154 @@
+package doaa_app.github.io.core.navigation
+
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navOptions
+import androidx.navigation.toRoute
+
+// مدیریت مسیرها و جابه‌جایی بین صفحات برنامه
+@Composable
+fun AppNavigation(
+    homeScreen: @Composable (
+        searchQuery: String,
+        onOpenCategory: (String) -> Unit,
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
+    favoritesScreen: @Composable () -> Unit,
+    historyScreen: @Composable () -> Unit,
+    settingsScreen: @Composable () -> Unit,
+    categoryScreen: @Composable (
+        type: String,
+        searchQuery: String,
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
+    contentDetailScreen: @Composable (
+        type: String,
+        id: String
+    ) -> Unit,
+    searchQuery: String,
+    navController: NavHostController = rememberNavController()
+) {
+    // انتقال به صفحات اصلی با حفظ وضعیت قبلی
+    fun navigateToRoot(route: AppRoute) {
+        navController.navigate(
+            route = route,
+            navOptions = navOptions {
+                popUpTo<AppRoute.Home> {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        )
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = AppRoute.Home,
+        enterTransition = {
+            fadeIn(
+                animationSpec = tween(durationMillis = 300)
+            )
+        },
+        exitTransition = {
+            fadeOut(
+                animationSpec = tween(durationMillis = 300)
+            )
+        },
+        popEnterTransition = {
+            fadeIn(
+                animationSpec = tween(durationMillis = 300)
+            )
+        },
+        popExitTransition = {
+            fadeOut(
+                animationSpec = tween(durationMillis = 300)
+            )
+        }
+    ) {
+        // صفحه اصلی
+        composable<AppRoute.Home> {
+            homeScreen(
+                searchQuery,
+                { type ->
+                    navController.navigate(AppRoute.Category(type))
+                },
+                { type, id, title ->
+                    navController.navigate(
+                        AppRoute.ContentDetail(
+                            type = type,
+                            id = id,
+                            title = title
+                        )
+                    )
+                }
+            )
+        }
+
+        // صفحه علاقه‌مندی‌ها
+        composable<AppRoute.Favorites> {
+            favoritesScreen()
+        }
+
+        // صفحه تاریخچه
+        composable<AppRoute.History> {
+            historyScreen()
+        }
+
+        // صفحه تنظیمات
+        composable<AppRoute.Settings> {
+            settingsScreen()
+        }
+
+        // صفحه فهرست یک دسته‌بندی
+        composable<AppRoute.Category> { entry ->
+            val route = entry.toRoute<AppRoute.Category>()
+
+            categoryScreen(
+                route.type,
+                searchQuery
+            ) { type, id, title ->
+                navController.navigate(
+                    AppRoute.ContentDetail(
+                        type = type,
+                        id = id,
+                        title = title
+                    )
+                )
+            }
+        }
+
+        // صفحه مطالعه محتوا
+        composable<AppRoute.ContentDetail> { entry ->
+            val route = entry.toRoute<AppRoute.ContentDetail>()
+
+            contentDetailScreen(
+                route.type,
+                route.id
+            )
+        }
+    }
+
+}
+
+// جابه‌جایی بین مقصدهای اصلی برنامه
+// جابه‌جایی بین مقصدهای اصلی و حذف صفحات فرزند از مسیر قبلی.
+fun NavHostController.navigateToRoot(route: AppRoute) {
+    navigate(
+        route = route,
+        navOptions = navOptions {
+            popUpTo<AppRoute.Home> {
+                inclusive = false
+                saveState = false
+            }
+            launchSingleTop = true
+            restoreState = false
+        }
+    )
+}
