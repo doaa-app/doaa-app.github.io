@@ -23,25 +23,3 @@ internal fun initializeEitaaWebApp(): Boolean = js(
     })()
     """
 )
-
-/** نمایش دکمه برگشت بومی ایتا. */
-internal actual fun showEitaaBackButton() {
-    js(
-        """
-        (() => {
-            window.Eitaa?.WebApp?.BackButton?.show();
-        })();
-        """
-    )
-}
-
-/** مخفی کردن دکمه برگشت بومی ایتا. */
-internal actual fun hideEitaaBackButton() {
-    js(
-        """
-        (() => {
-            window.Eitaa?.WebApp?.BackButton?.hide();
-        })();
-        """
-    )
-}
