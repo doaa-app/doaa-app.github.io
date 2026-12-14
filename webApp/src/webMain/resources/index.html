@@ -39,7 +39,9 @@
         }
 
         @keyframes auth-spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
@@ -81,6 +83,19 @@
 
     // دریافت و اعتبارسنجی اطلاعات ورود ایتا
     async function authenticateWithEitaa() {
+
+        // اجازه اجرای محلی فقط روی localhost برای توسعه
+        const hostname = window.location.hostname;
+
+        const isLocalDevelopment =
+            hostname === "localhost" ||
+            hostname === "127.0.0.1";
+
+        if (isLocalDevelopment) {
+            startApplication();
+            return;
+        }
+
         const initData = window.Eitaa?.WebApp?.initData;
 
         if (!initData) {
