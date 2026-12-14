@@ -3,6 +3,7 @@ package doaa_app.github.io.core.di
 import doaa_app.github.io.core.storage.AppStorage
 import doaa_app.github.io.core.storage.createAppStorage
 import doaa_app.github.io.data.repository.ContentRepository
+import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.data.source.ContentJsonDataSource
 import doaa_app.github.io.presentation.viewmodel.ContentDetailViewModel
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
@@ -33,4 +34,6 @@ val appModule = module {
     viewModel {
         ContentDetailViewModel(get())
     }
+
+    single { FavoritesRepository(get()) }
 }

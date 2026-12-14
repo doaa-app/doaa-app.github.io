@@ -238,7 +238,22 @@ fun GlassTopBar(
                 }
             }
 
-            GlassTopBarMode.FAVORITES,
+            GlassTopBarMode.FAVORITES -> {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onRemoveClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.ic_remove),
+                        contentDescription = "حذف همه علاقه‌مندی‌ها",
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+            }
             GlassTopBarMode.HISTORY -> {
                 Box(
                     modifier = Modifier

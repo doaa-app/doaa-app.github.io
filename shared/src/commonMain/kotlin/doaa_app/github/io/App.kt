@@ -45,8 +45,10 @@ fun App() {
                     searchQuery = searchQuery
                 )
             },
-            favoritesScreen = {
-                FavoritesScreen()
+            favoritesScreen = { onOpenContent ->
+                FavoritesScreen(
+                    onOpenContent = onOpenContent
+                )
             },
             historyScreen = {
                 HistoryScreen()

@@ -19,7 +19,9 @@ fun AppNavigation(
         onOpenCategory: (String) -> Unit,
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    favoritesScreen: @Composable () -> Unit,
+    favoritesScreen: @Composable (
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
     historyScreen: @Composable () -> Unit,
     settingsScreen: @Composable () -> Unit,
     categoryScreen: @Composable (
@@ -93,7 +95,11 @@ fun AppNavigation(
 
         // صفحه علاقه‌مندی‌ها
         composable<AppRoute.Favorites> {
-            favoritesScreen()
+            favoritesScreen { type, id, title ->
+                navController.navigate(
+                    AppRoute.ContentDetail(type, id, title)
+                )
+            }
         }
 
         // صفحه تاریخچه

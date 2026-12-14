@@ -26,6 +26,7 @@ import androidx.navigation.toRoute
 import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
+import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.hideEitaaBackButton
 import doaa_app.github.io.presentation.component.glass.BottomBarItem
 import doaa_app.github.io.presentation.component.glass.GlassBottomBar
@@ -36,6 +37,7 @@ import doaa_app.github.io.presentation.viewmodel.ContentViewModel
 import doaa_app.github.io.registerEitaaBackButtonCallback
 import doaa_app.github.io.showEitaaBackButton
 import doaa_app.github.io.unregisterEitaaBackButtonCallback
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -48,7 +50,9 @@ fun MainScreen(
         onOpenCategory: (String) -> Unit,
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    favoritesScreen: @Composable () -> Unit,
+    favoritesScreen: @Composable (
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
     historyScreen: @Composable () -> Unit,
     settingsScreen: @Composable () -> Unit,
     categoryScreen: @Composable (
@@ -171,6 +175,7 @@ fun MainScreen(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val favoritesRepository: FavoritesRepository = koinInject()
 
     // بستن صفحه‌کلید هنگام تغییر مسیر
     LaunchedEffect(destination) {
@@ -202,8 +207,14 @@ fun MainScreen(
                             navController.popBackStack()
                         }
                     },
-                    onReaderSettingsClick = {}
+                    onReaderSettingsClick = {},
+                    onRemoveClick = {
+                        if (isFavorites) {
+                            favoritesRepository.clear()
+                        }
+                    }
                 )
+
 
                 // نمایش حدیث روز فقط در صفحه خانه.
                 if (isHome) {

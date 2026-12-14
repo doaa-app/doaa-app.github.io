@@ -25,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.presentation.component.glass.GlassCard
 import doaa_app.github.io.presentation.util.matchesSearchQuery
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 // نمایش محتواهای یک دسته‌بندی
@@ -43,6 +45,9 @@ fun CategoryScreen(
     onOpenContent: (String, String, String) -> Unit,
     viewModel: ContentViewModel = koinViewModel()
 ) {
+    // دریافت مخزن مشترک علاقه‌مندی‌ها
+    val favoritesRepository: FavoritesRepository = koinInject()
+    val favoriteItems by favoritesRepository.favorites.collectAsState()
     val contents by viewModel.contents.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
@@ -115,8 +120,9 @@ fun CategoryScreen(
                         items = searchResults,
                         key = { it.id }
                     ) { item ->
-                        var isFavorite by remember(item.id) {
-                            mutableStateOf(false)
+
+                        val isFavorite = favoriteItems.any {
+                            it.type == type && it.id == item.id
                         }
 
                         GlassCard(
@@ -127,7 +133,7 @@ fun CategoryScreen(
                                 },
                             isFavorite = isFavorite,
                             onFavoriteClick = {
-                                isFavorite = !isFavorite
+                                favoritesRepository.toggle(type, item.id)
                             }
                         ) {
                             Column(
