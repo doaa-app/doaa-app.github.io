@@ -6,27 +6,123 @@
     <title>دعا</title>
     <link type="text/css" rel="stylesheet" href="styles.css">
 
-    <!-- Eitaa Web App SDK -->
+    <!-- بارگذاری SDK رسمی ایتا -->
     <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
-</head>
-<body style="text-align: center; align-content: center">
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="40" height="40" viewBox="0 0 50 50"
-     role="presentation">
-    <circle cx="25" cy="25" r="20"
-            stroke="#ccc" stroke-width="4" fill="none"/>
-    <circle cx="25" cy="25" r="20"
-            stroke="#333" stroke-width="4" fill="none"
-            stroke-linecap="round" stroke-dasharray="90 125">
-        <animateTransform attributeName="transform"
-                          type="rotate"
-                          from="0 25 25"
-                          to="360 25 25"
-                          dur="1s"
-                          repeatCount="indefinite"/>
-    </circle>
-</svg>
 
-<script type="application/javascript" src="webApp.js"></script>
+    <style>
+        body {
+            text-align: center;
+            align-content: center;
+            min-height: 100vh;
+        }
+
+        #auth-status {
+            margin: 20px auto;
+            padding: 0 20px;
+            font-family: sans-serif;
+            line-height: 2;
+        }
+
+        #auth-error {
+            color: #b42318;
+            display: none;
+        }
+
+        #auth-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #ccc;
+            border-top-color: #176B55;
+            border-radius: 50%;
+            animation: auth-spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes auth-spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+<div id="auth-status">
+    <div id="auth-loader"></div>
+    <p id="auth-message">در حال بررسی ورود شما از طریق ایتا...</p>
+    <p id="auth-error"></p>
+</div>
+
+<script>
+    // نمایش خطای ورود بدون افشای اطلاعات حساس
+    function showAuthError(message) {
+        document.getElementById("auth-loader").style.display = "none";
+        document.getElementById("auth-message").style.display = "none";
+
+        const errorElement = document.getElementById("auth-error");
+        errorElement.textContent = message;
+        errorElement.style.display = "block";
+    }
+
+    // شروع برنامه پس از تأیید ورود
+    function startApplication() {
+        const status = document.getElementById("auth-status");
+        status.remove();
+
+        const script = document.createElement("script");
+        script.type = "application/javascript";
+        script.src = "webApp.js";
+        script.async = false;
+
+        script.onerror = () => {
+            showAuthError("بارگذاری برنامه با مشکل مواجه شد. لطفاً دوباره تلاش کنید.");
+        };
+
+        document.body.appendChild(script);
+    }
+
+    // دریافت و اعتبارسنجی اطلاعات ورود ایتا
+    async function authenticateWithEitaa() {
+        const initData = window.Eitaa?.WebApp?.initData;
+
+        if (!initData) {
+            showAuthError("لطفاً برنامک دعا را از داخل محیط ایتا باز کنید.");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "https://doaa-auth.sadegh0it.workers.dev/",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ initData }),
+                    cache: "no-store",
+                    credentials: "omit"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.ok !== true) {
+                showAuthError(
+                    result.error === "EXPIRED_AUTH"
+                        ? "اعتبار اطلاعات ورود منقضی شده است. لطفاً برنامک را دوباره باز کنید."
+                        : "تأیید هویت انجام نشد. لطفاً دوباره وارد برنامک شوید."
+                );
+                return;
+            }
+
+            // ورود تأیید شد؛ اجرای برنامه Compose
+            startApplication();
+
+        } catch {
+            showAuthError("ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی کنید.");
+        }
+    }
+
+    // اجرای فرایند احراز هویت پیش از بارگذاری Compose
+    authenticateWithEitaa();
+</script>
 </body>
 </html>
