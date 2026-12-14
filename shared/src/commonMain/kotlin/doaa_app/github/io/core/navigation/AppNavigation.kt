@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import androidx.navigation.toRoute
+import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.repository.HistoryRepository
 
 // مدیریت مسیرها و جابه‌جایی بین صفحات برنامه
@@ -27,7 +28,10 @@ fun AppNavigation(
     historyScreen: @Composable (
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    settingsScreen: @Composable () -> Unit,
+    settingsScreen: @Composable (
+        readerSettings: ReaderSettings,
+        onReaderSettingsChange: (ReaderSettings) -> Unit
+    ) -> Unit,
     categoryScreen: @Composable (
         type: String,
         searchQuery: String,
@@ -35,25 +39,15 @@ fun AppNavigation(
     ) -> Unit,
     contentDetailScreen: @Composable (
         type: String,
-        id: String
+        id: String,
+        readerSettings: ReaderSettings
     ) -> Unit,
+    readerSettings: ReaderSettings,
     searchQuery: String,
+    onReaderSettingsChange: (ReaderSettings) -> Unit,
     navController: NavHostController = rememberNavController(),
     historyRepository: HistoryRepository
 ) {
-    // انتقال به صفحات اصلی با حفظ وضعیت قبلی
-    fun navigateToRoot(route: AppRoute) {
-        navController.navigate(
-            route = route,
-            navOptions = navOptions {
-                popUpTo<AppRoute.Home> {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
-            }
-        )
-    }
 
     NavHost(
         navController = navController,
@@ -122,7 +116,10 @@ fun AppNavigation(
 
         // صفحه تنظیمات
         composable<AppRoute.Settings> {
-            settingsScreen()
+            settingsScreen(
+                readerSettings,
+                onReaderSettingsChange
+            )
         }
 
         // صفحه فهرست یک دسته‌بندی
@@ -155,10 +152,10 @@ fun AppNavigation(
                     title = route.title
                 )
             }
-
             contentDetailScreen(
                 route.type,
-                route.id
+                route.id,
+                readerSettings
             )
         }
     }

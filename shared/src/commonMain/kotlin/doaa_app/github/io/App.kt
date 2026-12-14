@@ -55,8 +55,11 @@ fun App() {
                     onOpenContent = onOpenContent
                 )
             },
-            settingsScreen = {
-                SettingsScreen()
+            settingsScreen = { settings, onSettingsChange ->
+                SettingsScreen(
+                    readerSettings = settings,
+                    onReaderSettingsChange = onSettingsChange
+                )
             },
             categoryScreen = { type, searchQuery, onOpenContent ->
                 CategoryScreen(
@@ -65,10 +68,11 @@ fun App() {
                     onOpenContent = onOpenContent
                 )
             },
-            contentDetailScreen = { type, id ->
+            contentDetailScreen = { type, id, settings ->
                 ContentDetailScreen(
                     type = type,
-                    id = id
+                    id = id,
+                    readerSettings = settings
                 )
             },
             isDarkTheme = isDarkTheme,

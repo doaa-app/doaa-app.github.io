@@ -26,14 +26,17 @@ import androidx.navigation.toRoute
 import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
+import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.data.repository.HistoryRepository
+import doaa_app.github.io.data.repository.ReaderSettingsRepository
 import doaa_app.github.io.hideEitaaBackButton
 import doaa_app.github.io.presentation.component.glass.BottomBarItem
 import doaa_app.github.io.presentation.component.glass.GlassBottomBar
 import doaa_app.github.io.presentation.component.glass.GlassSearchBar
 import doaa_app.github.io.presentation.component.glass.GlassTopBar
 import doaa_app.github.io.presentation.component.glass.GlassTopBarMode
+import doaa_app.github.io.presentation.reader.ReaderSettingsSheet
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
 import doaa_app.github.io.registerEitaaBackButtonCallback
 import doaa_app.github.io.showEitaaBackButton
@@ -57,7 +60,10 @@ fun MainScreen(
     historyScreen: @Composable (
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    settingsScreen: @Composable () -> Unit,
+    settingsScreen: @Composable (
+        readerSettings: ReaderSettings,
+        onReaderSettingsChange: (ReaderSettings) -> Unit
+    ) -> Unit,
     categoryScreen: @Composable (
         type: String,
         searchQuery: String,
@@ -65,7 +71,8 @@ fun MainScreen(
     ) -> Unit,
     contentDetailScreen: @Composable (
         type: String,
-        id: String
+        id: String,
+        readerSettings: ReaderSettings
     ) -> Unit,
     isDarkTheme: Boolean = false,
     onThemeClick: () -> Unit = {}
@@ -182,6 +189,17 @@ fun MainScreen(
     val favoritesRepository: FavoritesRepository = koinInject()
     val historyRepository: HistoryRepository = koinInject()
 
+    // دریافت مخزن تنظیمات مطالعه.
+    val readerSettingsRepository: ReaderSettingsRepository = koinInject()
+
+// مشاهده زنده تنظیمات مطالعه.
+    val readerSettings by readerSettingsRepository.settings.collectAsState()
+
+// وضعیت نمایش پنل تنظیمات مطالعه.
+    var showReaderSettings by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     // بستن صفحه‌کلید هنگام تغییر مسیر
     LaunchedEffect(destination) {
         focusManager.clearFocus()
@@ -212,12 +230,17 @@ fun MainScreen(
                             navController.popBackStack()
                         }
                     },
-                    onReaderSettingsClick = {},
+                    onReaderSettingsClick = {
+                        showReaderSettings = true
+                    },
                     onRemoveClick = {
                         when {
                             isFavorites -> favoritesRepository.clear()
                             isHistory -> historyRepository.clear()
                         }
+                    },
+                    onResetClick = {
+                        readerSettingsRepository.reset()
                     }
                 )
 
@@ -311,10 +334,26 @@ fun MainScreen(
                 historyScreen = historyScreen,
                 settingsScreen = settingsScreen,
                 categoryScreen = categoryScreen,
+                onReaderSettingsChange = { updatedSettings ->
+                    readerSettingsRepository.update(updatedSettings)
+                },
                 contentDetailScreen = contentDetailScreen,
+                readerSettings = readerSettings,
                 historyRepository = historyRepository
             )
         }
+    }
+    // نمایش پنل تنظیمات مطالعه.
+    if (showReaderSettings) {
+        ReaderSettingsSheet(
+            settings = readerSettings,
+            onSettingsChange = { updatedSettings ->
+                readerSettingsRepository.update(updatedSettings)
+            },
+            onDismiss = {
+                showReaderSettings = false
+            }
+        )
     }
 }
 
