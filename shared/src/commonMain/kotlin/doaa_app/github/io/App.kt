@@ -50,8 +50,10 @@ fun App() {
                     onOpenContent = onOpenContent
                 )
             },
-            historyScreen = {
-                HistoryScreen()
+            historyScreen = { onOpenContent ->
+                HistoryScreen(
+                    onOpenContent = onOpenContent
+                )
             },
             settingsScreen = {
                 SettingsScreen()

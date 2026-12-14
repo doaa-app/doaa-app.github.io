@@ -27,6 +27,7 @@ import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
 import doaa_app.github.io.data.repository.FavoritesRepository
+import doaa_app.github.io.data.repository.HistoryRepository
 import doaa_app.github.io.hideEitaaBackButton
 import doaa_app.github.io.presentation.component.glass.BottomBarItem
 import doaa_app.github.io.presentation.component.glass.GlassBottomBar
@@ -53,7 +54,9 @@ fun MainScreen(
     favoritesScreen: @Composable (
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    historyScreen: @Composable () -> Unit,
+    historyScreen: @Composable (
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
     settingsScreen: @Composable () -> Unit,
     categoryScreen: @Composable (
         type: String,
@@ -130,7 +133,7 @@ fun MainScreen(
 // اتصال و مدیریت چرخه عمر رویداد دکمه برگشت ایتا.
     DisposableEffect(navController) {
         registerEitaaBackButtonCallback {
-            currentBackAction.value()
+            currentBackAction.value().let { }
         }
 
         onDispose {
@@ -175,7 +178,9 @@ fun MainScreen(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+
     val favoritesRepository: FavoritesRepository = koinInject()
+    val historyRepository: HistoryRepository = koinInject()
 
     // بستن صفحه‌کلید هنگام تغییر مسیر
     LaunchedEffect(destination) {
@@ -209,8 +214,9 @@ fun MainScreen(
                     },
                     onReaderSettingsClick = {},
                     onRemoveClick = {
-                        if (isFavorites) {
-                            favoritesRepository.clear()
+                        when {
+                            isFavorites -> favoritesRepository.clear()
+                            isHistory -> historyRepository.clear()
                         }
                     }
                 )
@@ -305,7 +311,8 @@ fun MainScreen(
                 historyScreen = historyScreen,
                 settingsScreen = settingsScreen,
                 categoryScreen = categoryScreen,
-                contentDetailScreen = contentDetailScreen
+                contentDetailScreen = contentDetailScreen,
+                historyRepository = historyRepository
             )
         }
     }

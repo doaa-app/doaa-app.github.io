@@ -4,12 +4,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import androidx.navigation.toRoute
+import doaa_app.github.io.data.repository.HistoryRepository
 
 // مدیریت مسیرها و جابه‌جایی بین صفحات برنامه
 @Composable
@@ -22,7 +24,9 @@ fun AppNavigation(
     favoritesScreen: @Composable (
         onOpenContent: (String, String, String) -> Unit
     ) -> Unit,
-    historyScreen: @Composable () -> Unit,
+    historyScreen: @Composable (
+        onOpenContent: (String, String, String) -> Unit
+    ) -> Unit,
     settingsScreen: @Composable () -> Unit,
     categoryScreen: @Composable (
         type: String,
@@ -34,7 +38,8 @@ fun AppNavigation(
         id: String
     ) -> Unit,
     searchQuery: String,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    historyRepository: HistoryRepository
 ) {
     // انتقال به صفحات اصلی با حفظ وضعیت قبلی
     fun navigateToRoot(route: AppRoute) {
@@ -104,7 +109,15 @@ fun AppNavigation(
 
         // صفحه تاریخچه
         composable<AppRoute.History> {
-            historyScreen()
+            historyScreen { type, id, title ->
+                navController.navigate(
+                    AppRoute.ContentDetail(
+                        type = type,
+                        id = id,
+                        title = title
+                    )
+                )
+            }
         }
 
         // صفحه تنظیمات
@@ -133,6 +146,15 @@ fun AppNavigation(
         // صفحه مطالعه محتوا
         composable<AppRoute.ContentDetail> { entry ->
             val route = entry.toRoute<AppRoute.ContentDetail>()
+
+            // ثبت بازدید محتوای بازشده.
+            LaunchedEffect(route.type, route.id) {
+                historyRepository.add(
+                    type = route.type,
+                    id = route.id,
+                    title = route.title
+                )
+            }
 
             contentDetailScreen(
                 route.type,
