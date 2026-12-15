@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import doaa_app.github.io.core.theme.ReaderDarkGreen
 import doaa_app.github.io.core.theme.ReaderLavender
 import doaa_app.github.io.core.theme.ReaderMint
@@ -61,7 +64,7 @@ import doaa_app.github.io.data.model.ReaderTextWeight
 import doaa_app.github.io.presentation.util.dragToHorizontalScroll
 
 /**
- * نمایش پنل تنظیمات محیط مطالعه.
+ * نمایش تنظیمات سریع و خلاصه مطالعه در شیت.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,7 +76,40 @@ fun ReaderSettingsSheet(
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden
     )
-    val scrollState = rememberScrollState()
+
+    val arabicSize = settings.arabic.fontSize.coerceIn(12f, 40f)
+    val arabicHeight = settings.arabic.lineHeightMultiplier.coerceIn(1.2f, 3f)
+    val persianSize = settings.persian.fontSize.coerceIn(12f, 40f)
+    val persianHeight = settings.persian.lineHeightMultiplier.coerceIn(1.2f, 3f)
+
+    // مدیریت وضعیت اسلایدرهای متن عربی و فارسی.
+    val arabicSizeSlider = remember {
+        SliderState(value = arabicSize, trackRange = 12f..40f)
+    }
+    val arabicHeightSlider = remember {
+        SliderState(value = arabicHeight, trackRange = 1.2f..3f)
+    }
+    val persianSizeSlider = remember {
+        SliderState(value = persianSize, trackRange = 12f..40f)
+    }
+    val persianHeightSlider = remember {
+        SliderState(value = persianHeight, trackRange = 1.2f..3f)
+    }
+
+    // هماهنگ‌سازی اسلایدرها با تنظیمات ذخیره‌شده.
+    LaunchedEffect(arabicSize) {
+        arabicSizeSlider.value = arabicSize
+    }
+    LaunchedEffect(arabicHeight) {
+        arabicHeightSlider.value = arabicHeight
+    }
+    LaunchedEffect(persianSize) {
+        persianSizeSlider.value = persianSize
+    }
+    LaunchedEffect(persianHeight) {
+        persianHeightSlider.value = persianHeight
+    }
+
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
@@ -87,8 +123,9 @@ fun ReaderSettingsSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // عنوان شیت و دکمه بازنشانی تنظیمات.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -96,7 +133,8 @@ fun ReaderSettingsSheet(
                 ) {
                     Text(
                         text = "تنظیمات مطالعه",
-                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
@@ -105,115 +143,265 @@ fun ReaderSettingsSheet(
                             onSettingsChange(ReaderSettings())
                         }
                     ) {
-                        Text("بازنشانی")
+                        Text(
+                            text = "بازنشانی",
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                 }
 
                 HorizontalDivider()
 
-                // انتخاب حالت نمایش زبان‌ها.
-                SettingGroup(title = "حالت نمایش") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                // انتخاب حالت نمایش و نوع قلم در یک ردیف.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // حالت نمایش.
+                    Column(
+                        modifier = Modifier.weight(1f)
                     ) {
-                        ReaderDisplayMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = settings.displayMode == mode,
-                                onClick = {
-                                    onSettingsChange(
-                                        settings.copy(displayMode = mode)
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        when (mode) {
-                                            ReaderDisplayMode.BOTH -> "هر دو"
-                                            ReaderDisplayMode.ARABIC_ONLY -> "عربی"
-                                            ReaderDisplayMode.PERSIAN_ONLY -> "فارسی"
-                                        }
-                                    )
-                                }
-                            )
+                        SettingLabel("حالت نمایش")
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            ReaderDisplayMode.entries.forEach { mode ->
+                                FilterChip(
+                                    selected = settings.displayMode == mode,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(displayMode = mode)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            when (mode) {
+                                                ReaderDisplayMode.BOTH -> "هر دو"
+                                                ReaderDisplayMode.ARABIC_ONLY -> "عربی"
+                                                ReaderDisplayMode.PERSIAN_ONLY -> "فارسی"
+                                            }
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
-                }
 
-                // انتخاب خانواده فونت.
-                SettingGroup(title = "نوع قلم") {
-                    Row(
+                    // جداکننده عمودی.
+                    VerticalDivider(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .height(64.dp)
+                            .padding(horizontal = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+
+                    // نوع قلم.
+                    Column(
+                        modifier = Modifier.weight(1f)
                     ) {
-                        listOf(
-                            "vazirmatn" to "وزیرمتن",
-                            "iran" to "ایران",
-                            "shabnam" to "شبنم"
-                        ).forEach { [font, label] ->
-                            FilterChip(
-                                selected = settings.fontFamily == font,
-                                onClick = {
-                                    onSettingsChange(
-                                        settings.copy(fontFamily = font)
-                                    )
-                                },
-                                label = { Text(label) }
-                            )
+                        SettingLabel("نوع قلم")
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf(
+                                "vazirmatn" to "وزیر",
+                                "iran" to "ایران",
+                                "shabnam" to "شبنم"
+                            ).forEach { [font, label] ->
+                                FilterChip(
+                                    selected = settings.fontFamily == font,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(fontFamily = font)
+                                        )
+                                    },
+                                    label = { Text(label) }
+                                )
+                            }
                         }
                     }
                 }
 
                 HorizontalDivider()
 
-                // تنظیمات متن عربی.
-                Text(
-                    text = "تنظیمات متن عربی",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                // تنظیمات سریع متن عربی.
+                // تنظیمات متن عربی و فارسی در دو ستون کنار هم.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    // تنظیمات متن عربی.
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "متن عربی",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
 
-                TextStyleSettings(
-                    style = settings.arabic,
-                    defaultSize = 24f,
-                    onChange = {
-                        onSettingsChange(settings.copy(arabic = it))
-                    }
-                )
+                        SettingGroup(title = "ضخامت متن") {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                FilterChip(
+                                    selected = settings.arabic.fontWeight == ReaderTextWeight.NORMAL,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(
+                                                arabic = settings.arabic.copy(
+                                                    fontWeight = ReaderTextWeight.NORMAL
+                                                )
+                                            )
+                                        )
+                                    },
+                                    label = { Text("معمولی") }
+                                )
 
-                HorizontalDivider()
+                                FilterChip(
+                                    selected = settings.arabic.fontWeight == ReaderTextWeight.BOLD,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(
+                                                arabic = settings.arabic.copy(
+                                                    fontWeight = ReaderTextWeight.BOLD
+                                                )
+                                            )
+                                        )
+                                    },
+                                    label = { Text("ضخیم") }
+                                )
+                            }
+                        }
 
-                // تنظیمات متن فارسی.
-                Text(
-                    text = "تنظیمات متن فارسی",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                TextStyleSettings(
-                    style = settings.persian,
-                    defaultSize = 18f,
-                    onChange = {
-                        onSettingsChange(settings.copy(persian = it))
-                    }
-                )
-
-                HorizontalDivider()
-
-                // انتخاب رنگ پس‌زمینه مطالعه.
-                SettingGroup(title = "رنگ پس‌زمینه متن") {
-                    ColorSelector(
-                        selectedColor = settings.backgroundColor,
-                        onColorSelected = {
-                            onSettingsChange(
-                                settings.copy(backgroundColor = it)
+                        SettingGroup(title = "اندازه: ${arabicSize.toInt()}") {
+                            Slider(
+                                state = arabicSizeSlider,
+                                onValueChange = { value ->
+                                    onSettingsChange(
+                                        settings.copy(
+                                            arabic = settings.arabic.copy(fontSize = value)
+                                        )
+                                    )
+                                },
+                                onValueChangeFinished = null
                             )
-                        },
-                        allowDefault = true
-                    )
-                }
+                        }
 
+                        SettingGroup(
+                            title = "ارتفاع خط: ${(arabicHeight * 10).toInt() / 10f}"
+                        ) {
+                            Slider(
+                                state = arabicHeightSlider,
+                                onValueChange = { value ->
+                                    onSettingsChange(
+                                        settings.copy(
+                                            arabic = settings.arabic.copy(
+                                                lineHeightMultiplier = value
+                                            )
+                                        )
+                                    )
+                                },
+                                onValueChangeFinished = null
+                            )
+                        }
+                    }
+
+                    // جداکننده عمودی.
+                    VerticalDivider(
+                        modifier = Modifier
+                            .height(290.dp)
+                            .padding(horizontal = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+
+                    // تنظیمات متن فارسی.
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "متن فارسی",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        SettingGroup(title = "ضخامت متن") {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                FilterChip(
+                                    selected = settings.persian.fontWeight == ReaderTextWeight.NORMAL,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(
+                                                persian = settings.persian.copy(
+                                                    fontWeight = ReaderTextWeight.NORMAL
+                                                )
+                                            )
+                                        )
+                                    },
+                                    label = { Text("معمولی") }
+                                )
+
+                                FilterChip(
+                                    selected = settings.persian.fontWeight == ReaderTextWeight.BOLD,
+                                    onClick = {
+                                        onSettingsChange(
+                                            settings.copy(
+                                                persian = settings.persian.copy(
+                                                    fontWeight = ReaderTextWeight.BOLD
+                                                )
+                                            )
+                                        )
+                                    },
+                                    label = { Text("ضخیم") }
+                                )
+                            }
+                        }
+
+                        SettingGroup(title = "اندازه: ${persianSize.toInt()}") {
+                            Slider(
+                                state = persianSizeSlider,
+                                onValueChange = { value ->
+                                    onSettingsChange(
+                                        settings.copy(
+                                            persian = settings.persian.copy(fontSize = value)
+                                        )
+                                    )
+                                },
+                                onValueChangeFinished = null
+                            )
+                        }
+
+                        SettingGroup(
+                            title = "ارتفاع خط: ${(persianHeight * 10).toInt() / 10f}"
+                        ) {
+                            Slider(
+                                state = persianHeightSlider,
+                                onValueChange = { value ->
+                                    onSettingsChange(
+                                        settings.copy(
+                                            persian = settings.persian.copy(
+                                                lineHeightMultiplier = value
+                                            )
+                                        )
+                                    )
+                                },
+                                onValueChangeFinished = null
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -222,7 +410,6 @@ fun ReaderSettingsSheet(
 /**
  * نمایش تنظیمات مستقل اندازه، ضخامت، فاصله خطوط و رنگ متن.
  */
-
 @Composable
 fun TextStyleSettings(
     style: ReaderTextStyle,
@@ -458,7 +645,7 @@ fun SettingGroup(
  * نمایش عنوان یک گزینه تنظیمات.
  */
 @Composable
-fun SettingLabel(title: String) {
+private fun SettingLabel(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.bodyMedium,
