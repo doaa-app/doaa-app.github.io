@@ -136,8 +136,17 @@
         }
     }
 
-    // اجرای فرایند احراز هویت پیش از بارگذاری Compose
-    authenticateWithEitaa();
+// ثبت مستقل Service Worker بدون ایجاد تأخیر در ورود
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./service-worker.js", {
+        scope: "./"
+    }).catch((error) => {
+        console.warn("ثبت Service Worker ناموفق بود:", error);
+    });
+}
+
+// احراز هویت بدون انتظار برای Service Worker
+authenticateWithEitaa();
 </script>
 </body>
 </html>
