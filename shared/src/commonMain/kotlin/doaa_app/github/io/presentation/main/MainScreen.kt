@@ -145,7 +145,7 @@ fun MainScreen(
         }
     }
 
-// اتصال و مدیریت چرخه عمر رویداد دکمه برگشت ایتا.
+    // اتصال و مدیریت چرخه عمر رویداد دکمه برگشت ایتا.
     DisposableEffect(navController) {
         registerEitaaBackButtonCallback {
             currentBackAction.value().let { }
@@ -181,7 +181,7 @@ fun MainScreen(
     val title = when {
         isHome -> "دعا"
         isFavorites -> "علاقه‌مندی‌ ها"
-        isHistory -> "بازدید اخیر"
+        isHistory -> "بازدیدهای اخیر"
         isSettings -> "تنظیمات"
         isCategory -> categoryTitle(
             backStackEntry?.toRoute<AppRoute.Category>()?.type

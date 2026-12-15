@@ -30,6 +30,7 @@ class FavoritesRepository(
     }
 
     /** افزودن یا حذف یک محتوا از علاقه‌مندی‌ها. */
+    // افزودن مورد جدید به ابتدای فهرست یا حذف مورد موجود
     fun toggle(type: String, id: String) {
         val item = FavoriteItem(type, id)
         val current = _favorites.value
@@ -37,7 +38,7 @@ class FavoritesRepository(
         val updated = if (item in current) {
             current.filterNot { it == item }
         } else {
-            current + item
+            listOf(item) + current
         }
 
         _favorites.value = updated

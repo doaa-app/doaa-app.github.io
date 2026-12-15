@@ -54,28 +54,47 @@
 </div>
 
 <script>
-    // نمایش خطای ورود بدون افشای اطلاعات حساس
-    function showAuthError(message) {
-        document.getElementById("auth-loader").style.display = "none";
-        document.getElementById("auth-message").style.display = "none";
+    let applicationStarting = false;
 
+    // نمایش خطای ورود یا بارگذاری برنامه
+    function showAuthError(message) {
+        const loader = document.getElementById("auth-loader");
+        const authMessage = document.getElementById("auth-message");
         const errorElement = document.getElementById("auth-error");
-        errorElement.textContent = message;
-        errorElement.style.display = "block";
+
+        if (loader) loader.style.display = "none";
+        if (authMessage) authMessage.style.display = "none";
+
+        if (errorElement) {
+            errorElement.textContent = message;
+            errorElement.style.display = "block";
+        }
     }
 
-    // شروع برنامه پس از تأیید ورود
+    // شروع برنامه فقط پس از تأیید موفق احراز هویت
     function startApplication() {
-        const status = document.getElementById("auth-status");
-        status.remove();
+        if (applicationStarting) return;
+
+        applicationStarting = true;
 
         const script = document.createElement("script");
         script.type = "application/javascript";
         script.src = "webApp.js";
         script.async = false;
 
+        // حذف وضعیت ورود پس از بارگذاری موفق برنامه
+        script.onload = () => {
+            const status = document.getElementById("auth-status");
+            if (status) status.remove();
+        };
+
+        // نمایش خطا در صورت شکست بارگذاری برنامه
         script.onerror = () => {
-            showAuthError("بارگذاری برنامه با مشکل مواجه شد. لطفاً دوباره تلاش کنید.");
+            applicationStarting = false;
+
+            showAuthError(
+                "بارگذاری برنامه با مشکل مواجه شد. لطفاً دوباره تلاش کنید."
+            );
         };
 
         document.body.appendChild(script);
@@ -83,27 +102,31 @@
 
     // دریافت و اعتبارسنجی اطلاعات ورود ایتا
     async function authenticateWithEitaa() {
+    const hostname = window.location.hostname;
 
-        // اجازه اجرای محلی فقط روی localhost برای توسعه
-        const hostname = window.location.hostname;
+    const isLocalDevelopment =
+        hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname === "::1" ||
+        hostname === "[::1]";
 
-        const isLocalDevelopment =
-            hostname === "localhost" ||
-            hostname === "127.0.0.1";
-
-        if (isLocalDevelopment) {
-            startApplication();
-            return;
-        }
-
-        const initData = window.Eitaa?.WebApp?.initData;
-
-        if (!initData) {
-            showAuthError("لطفاً برنامک دعا را از داخل محیط ایتا باز کنید.");
-            return;
-        }
+    if (isLocalDevelopment) {
+        console.info("[Doaa] Local development: authentication skipped.");
+        startApplication();
+        return;
+    }
 
         try {
+            const initData = window.Eitaa?.WebApp?.initData;
+
+            if (!initData) {
+                showAuthError(
+                    "لطفاً برنامک دعا را از داخل محیط ایتا باز کنید."
+                );
+                return;
+            }
+
+            // ارسال اطلاعات ورود برای اعتبارسنجی سمت سرور
             const response = await fetch(
                 "https://doaa-auth.sadegh0it.workers.dev/",
                 {
@@ -128,25 +151,34 @@
                 return;
             }
 
-            // ورود تأیید شد؛ اجرای برنامه Compose
+            // فقط پس از تأیید سرور، برنامه اجرا می‌شود
             startApplication();
 
         } catch {
-            showAuthError("ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی کنید.");
+            showAuthError(
+                "ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی کنید."
+            );
         }
     }
 
-// ثبت مستقل Service Worker بدون ایجاد تأخیر در ورود
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./service-worker.js", {
-        scope: "./"
-    }).catch((error) => {
-        console.warn("ثبت Service Worker ناموفق بود:", error);
-    });
-}
+    // ثبت Service Worker فقط در نسخه انتشار
+    if (
+        "serviceWorker" in navigator &&
+        location.hostname === "doaa-app.github.io"
+    ) {
+        navigator.serviceWorker.register("./service-worker.js", {
+            scope: "./"
+        }).catch((error) => {
+            console.warn("ثبت Service Worker ناموفق بود:", error);
+        });
+    }
 
-// احراز هویت بدون انتظار برای Service Worker
-authenticateWithEitaa();
+    // شروع احراز هویت بدون انتظار برای ثبت Service Worker
+    authenticateWithEitaa().catch(() => {
+        showAuthError(
+            "در فرایند احراز هویت خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید."
+        );
+    });
 </script>
 </body>
 </html>

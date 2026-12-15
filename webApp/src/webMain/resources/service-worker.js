@@ -1,20 +1,13 @@
 /* مدیریت کش منابع ثابت برنامک دعا */
 
-// با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بده.
+// با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بدم.
 const CACHE_PREFIX = "doaa-app-";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // پسوند منابع ثابت برنامه
 const STATIC_EXTENSIONS =
     /\.(?:js|wasm|css|json|ttf|woff2?|otf|png|jpe?g|svg|webp|ico|xml)$/i;
-
-// نصب Service Worker جدید
-self.addEventListener("install", (event) => {
-    // اجازه می‌دهیم نسخه قبلی تا بسته‌شدن صفحات تحت کنترلش فعال بماند.
-    // این کار از ترکیب منابع نسخه‌های مختلف جلوگیری می‌کند.
-    event.waitUntil(Promise.resolve());
-});
 
 // فعال‌سازی نسخه جدید و پاک‌سازی کش‌های قدیمی
 self.addEventListener("activate", (event) => {
@@ -76,53 +69,13 @@ async function cacheFirst(request) {
     return fetchAndCache(request);
 }
 
-// دریافت HTML از شبکه با امکان استفاده از نسخه ذخیره‌شده
-async function networkFirst(request) {
-    const cache = await caches.open(CACHE_NAME);
-
-    try {
-        const response = await fetch(request);
-
-        if (response.ok && response.type === "basic") {
-            try {
-                await cache.put(request, response.clone());
-            } catch {
-                // خطای کش نباید پاسخ شبکه را مختل کند.
-            }
-        }
-
-        return response;
-    } catch {
-        const cachedResponse = await cache.match(request);
-
-        if (cachedResponse) {
-            return cachedResponse;
-        }
-
-        return new Response(
-            "برای اجرای برنامک، اتصال به اینترنت ضروری است.",
-            {
-                status: 503,
-                headers: {
-                    "Content-Type": "text/plain; charset=utf-8"
-                }
-            }
-        );
-    }
-}
-
-// مدیریت درخواست‌های شبکه
+// مدیریت درخواست‌های منابع ثابت
 self.addEventListener("fetch", (event) => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // صفحات HTML همیشه ابتدا از شبکه دریافت می‌شوند.
-    if (request.mode === "navigate") {
-        event.respondWith(networkFirst(request));
-        return;
-    }
-
-    // سایر درخواست‌ها فقط در صورت ثابت و هم‌مبدأ بودن بررسی می‌شوند.
+    // HTML، درخواست‌های احراز هویت و سایر درخواست‌ها
+    // مستقیماً توسط مرورگر مدیریت می‌شوند.
     if (!isCacheableRequest(request, url)) {
         return;
     }

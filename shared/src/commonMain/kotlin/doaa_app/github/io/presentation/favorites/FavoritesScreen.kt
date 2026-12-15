@@ -51,17 +51,22 @@ fun FavoritesScreen(
         viewModel.loadContents()
     }
 
-    val favoriteContents = remember(contents, favoriteItems) {
-        contents.flatMap { category ->
-            category.items
-                .filter { item ->
-                    favoriteItems.any {
-                        it.type == category.type && it.id == item.id
-                    }
+    // ساخت نقشه محتوا برای دسترسی سریع بر اساس نوع و شناسه.
+    val contentByKey = remember(contents) {
+        contents
+            .flatMap { category ->
+                category.items.map { item ->
+                    (category.type to item.id) to
+                            Triple(category.type, item.id, item.title)
                 }
-                .map { item ->
-                    Triple(category.type, item.id, item.title)
-                }
+            }
+            .toMap()
+    }
+
+    // حفظ ترتیب ذخیره‌شده علاقه‌مندی‌ها؛ جدیدترین مورد در ابتدا.
+    val favoriteContents = remember(contentByKey, favoriteItems) {
+        favoriteItems.mapNotNull { favorite ->
+            contentByKey[favorite.type to favorite.id]
         }
     }
 
@@ -92,7 +97,8 @@ fun FavoritesScreen(
 
         else -> {
             LazyColumn(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
                     .dragToVerticalScroll(listState),
                 state = listState,
                 contentPadding = PaddingValues(16.dp),
