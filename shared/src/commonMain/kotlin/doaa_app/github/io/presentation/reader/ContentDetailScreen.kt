@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +39,7 @@ import doaa_app.github.io.data.model.ReaderDisplayMode
 import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.model.ReaderTextWeight
 import doaa_app.github.io.presentation.component.glass.GlassCard
+import doaa_app.github.io.presentation.util.dragToVerticalScroll
 import doaa_app.github.io.presentation.viewmodel.ContentDetailViewModel
 import doaa_app.shared.generated.resources.Iran_Bold
 import doaa_app.shared.generated.resources.Iran_Regular
@@ -59,6 +61,7 @@ fun ContentDetailScreen(
     readerSettings: ReaderSettings,
     viewModel: ContentDetailViewModel = koinViewModel()
 ) {
+    val listState = rememberLazyListState()
     val content by viewModel.content.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
@@ -93,7 +96,9 @@ fun ContentDetailScreen(
                 val item = content!!
 
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
+                        .dragToVerticalScroll(listState),
+                    state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -442,222 +447,3 @@ fun parseReaderColor(value: String): Color? {
         null
     }
 }
-
-
-/*
-@Composable
-fun ContentDetailScreen(
-    type: String,
-    id: String,
-    readerSettings: ReaderSettings,
-    viewModel: ContentDetailViewModel = koinViewModel()
-) {
-    val content by viewModel.content.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-
-    // دریافت محتوای انتخاب‌شده
-    LaunchedEffect(type, id) {
-        viewModel.loadContent(type, id)
-    }
-
-    CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl
-    ) {
-        when {
-            isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            content == null -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("محتوای موردنظر پیدا نشد.")
-
-            }
-
-            else -> {
-                val item = content!!
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // نمایش بخش‌های محتوا
-                    itemsIndexed(item.sections) { index, section ->
-
-                        // تعیین عنوان بخش
-                        val sectionHeader = when (section.type) {
-                            "desc" -> "توضیحات"
-                            "inst" -> "دستورالعمل"
-                            "exp" -> "توضیحات تکمیلی"
-                            "rec" -> "توصیه"
-                            "qa" -> "سؤالات متداول"
-                            else -> null
-                        }
-
-                        // نمایش عنوان فقط در ابتدای هر گروه متوالی
-                        val showHeader = sectionHeader != null &&
-                                (index == 0 || item.sections[index - 1].type != section.type)
-
-                        if (showHeader) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                if (section.type == "qa") {
-                                    Spacer(Modifier.height(10.dp))
-                                }
-
-                                Text(
-                                    text = sectionHeader,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                Spacer(Modifier.height(4.dp))
-                            }
-                        }
-
-                        // نمایش عنوان متن دعا فقط یک بار، قبل از اولین بخش عربی
-                        if (
-                            type != "hadith" &&
-                            section.type == "ar" &&
-                            item.sections.take(index).none { it.type == "ar" }
-                        ) {
-                            Text(
-                                text = "متن دعا",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-
-                        // نمایش گوینده حدیث بیرون از کارت
-                        if (type == "hadith" && section.type == "ar") {
-                            section.title?.let { title ->
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                        }
-
-                        SectionContent(
-                            section = section,
-                            showTitle = type != "hadith"
-                        )
-                    }
-
-                    // نمایش منابع
-                    if (item.sources.isNotEmpty()) {
-                        item {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Text(
-                                    text = "منابع",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                GlassCard(transparent = true) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        item.sources.forEachIndexed { index, source ->
-
-                                            // جداسازی منابع با Divider
-                                            if (index > 0) {
-                                                HorizontalDivider(
-                                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                                    thickness = 2.dp
-                                                )
-                                            }
-
-                                            Column(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = source.title,
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-
-                                                source.author?.let { author ->
-                                                    Text(
-                                                        text = author,
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// نمایش یک بخش از محتوای مطالعه
-@Composable
-private fun SectionContent(
-    section: ContentSection,
-    showTitle: Boolean = true
-) {
-    val isArabic = section.type == "ar"
-
-    GlassCard(transparent = true) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // نمایش عنوان اختصاصی بخش در صورت فعال بودن
-            if (showTitle) {
-                section.title?.let { title ->
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Justify,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            // نمایش متن عربی یا فارسی
-            Text(
-                text = section.text,
-                modifier = Modifier.fillMaxWidth(),
-                style = if (isArabic) {
-                    MaterialTheme.typography.titleLarge
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
-                textAlign = TextAlign.Justify,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}*/

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +29,7 @@ import doaa_app.github.io.presentation.viewmodel.ContentViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import doaa_app.github.io.presentation.component.glass.GlassCard
-
+import doaa_app.github.io.presentation.util.dragToVerticalScroll
 
 
 /** نمایش فهرست محتواهای موردعلاقه. */
@@ -37,6 +38,8 @@ fun FavoritesScreen(
     onOpenContent: (String, String, String) -> Unit,
     viewModel: ContentViewModel = koinViewModel()
 ) {
+    val listState = rememberLazyListState()
+
     val contents by viewModel.contents.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
@@ -89,7 +92,9 @@ fun FavoritesScreen(
 
         else -> {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
+                    .dragToVerticalScroll(listState),
+                state = listState,
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

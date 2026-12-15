@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import org.koin.compose.koinInject
 import doaa_app.github.io.data.repository.HistoryRepository
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.presentation.component.glass.GlassCard
+import doaa_app.github.io.presentation.util.dragToVerticalScroll
 
 /**
  * نمایش فهرست آخرین محتواهای مشاهده‌شده.
@@ -32,6 +34,7 @@ import doaa_app.github.io.presentation.component.glass.GlassCard
 fun HistoryScreen(
     onOpenContent: (String, String, String) -> Unit
 ) {
+    val listState = rememberLazyListState()
     val historyRepository: HistoryRepository = koinInject()
     val favoritesRepository: FavoritesRepository = koinInject()
 
@@ -56,7 +59,10 @@ fun HistoryScreen(
 
         else -> {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .dragToVerticalScroll(listState),
+                state = listState,
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

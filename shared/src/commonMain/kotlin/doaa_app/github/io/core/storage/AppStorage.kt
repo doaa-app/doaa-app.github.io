@@ -17,3 +17,4 @@ interface AppStorage {
 
 /** ساخت ذخیره‌ساز متناسب با پلتفرم اجرا. */
 expect fun createAppStorage(): AppStorage
+

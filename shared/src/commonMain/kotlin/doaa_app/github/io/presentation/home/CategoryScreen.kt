@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.presentation.component.glass.GlassCard
+import doaa_app.github.io.presentation.util.dragToVerticalScroll
 import doaa_app.github.io.presentation.util.matchesSearchQuery
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
 import org.koin.compose.koinInject
@@ -45,6 +47,7 @@ fun CategoryScreen(
     onOpenContent: (String, String, String) -> Unit,
     viewModel: ContentViewModel = koinViewModel()
 ) {
+    val listState = rememberLazyListState()
     // دریافت مخزن مشترک علاقه‌مندی‌ها
     val favoritesRepository: FavoritesRepository = koinInject()
     val favoriteItems by favoritesRepository.favorites.collectAsState()
@@ -92,7 +95,9 @@ fun CategoryScreen(
 
         else -> {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
+                    .dragToVerticalScroll(listState),
+                state = listState,
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

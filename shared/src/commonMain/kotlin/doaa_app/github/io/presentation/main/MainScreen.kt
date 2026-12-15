@@ -26,6 +26,7 @@ import androidx.navigation.toRoute
 import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
+import doaa_app.github.io.core.storage.AppStorage
 import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.data.repository.HistoryRepository
@@ -78,6 +79,9 @@ fun MainScreen(
     onThemeClick: () -> Unit = {}
 ) {
 
+    // دریافت ذخیره‌ساز محلی برنامه.
+    val appStorage: AppStorage = koinInject()
+
     // ایجاد کنترلر و وضعیت‌های مشترک صفحات
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -103,7 +107,11 @@ fun MainScreen(
 
     // نگهداری شماره حدیث فعلی هنگام جابه‌جایی بین صفحات.
     var currentHadithIndex by rememberSaveable {
-        mutableIntStateOf(0)
+        mutableIntStateOf(
+            appStorage.getString("current_hadith_index")
+                ?.toIntOrNull()
+                ?: 0
+        )
     }
 
     // دریافت اطلاعات احادیث برای نمایش در صفحه خانه
@@ -192,10 +200,10 @@ fun MainScreen(
     // دریافت مخزن تنظیمات مطالعه.
     val readerSettingsRepository: ReaderSettingsRepository = koinInject()
 
-// مشاهده زنده تنظیمات مطالعه.
+    // مشاهده زنده تنظیمات مطالعه.
     val readerSettings by readerSettingsRepository.settings.collectAsState()
 
-// وضعیت نمایش پنل تنظیمات مطالعه.
+    // وضعیت نمایش پنل تنظیمات مطالعه.
     var showReaderSettings by rememberSaveable {
         mutableStateOf(false)
     }
@@ -244,13 +252,15 @@ fun MainScreen(
                     }
                 )
 
-
                 // نمایش حدیث روز فقط در صفحه خانه.
                 if (isHome) {
                     HadithTicker(
                         contents = appContents,
                         currentIndex = currentHadithIndex,
-                        onIndexChange = { currentHadithIndex = it },
+                        onIndexChange = {
+                            currentHadithIndex = it
+                            appStorage.putString("current_hadith_index", it.toString())
+                        },
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }

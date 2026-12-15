@@ -33,6 +33,7 @@ import doaa_app.github.io.presentation.reader.TextStyleSettings
 import doaa_app.github.io.presentation.reader.parseReaderColor
 import doaa_app.github.io.presentation.reader.readerFontFamily
 import doaa_app.github.io.presentation.reader.toComposeFontWeight
+import doaa_app.github.io.presentation.util.dragToVerticalScroll
 
 // نمایش صفحه تنظیمات برنامه
 @Composable
@@ -40,13 +41,14 @@ fun SettingsScreen(
     readerSettings: ReaderSettings,
     onReaderSettingsChange: (ReaderSettings) -> Unit
 ) {
+    val settingsScrollState = rememberScrollState()
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         )
         {
@@ -106,7 +108,7 @@ fun SettingsScreen(
                                                     readerSettings.persian.lineHeightMultiplier
                                             ).sp
                                 ),
-                                textAlign = TextAlign.Justify,
+                                textAlign = TextAlign.Center,
                                 color = readerSettings.persian.textColor
                                     ?.let(::parseReaderColor)
                                     ?: MaterialTheme.colorScheme.onSurface
@@ -119,14 +121,13 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .verticalScroll(settingsScrollState)
+                    .dragToVerticalScroll(settingsScrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             )
             {
                 // تنظیمات مطالعه
                 GlassCard {
-
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(18.dp)

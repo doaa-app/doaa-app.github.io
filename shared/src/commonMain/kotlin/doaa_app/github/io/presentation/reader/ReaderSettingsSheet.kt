@@ -58,6 +58,7 @@ import doaa_app.github.io.data.model.ReaderDisplayMode
 import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.model.ReaderTextStyle
 import doaa_app.github.io.data.model.ReaderTextWeight
+import doaa_app.github.io.presentation.util.dragToHorizontalScroll
 
 /**
  * نمایش پنل تنظیمات محیط مطالعه.
@@ -72,6 +73,7 @@ fun ReaderSettingsSheet(
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden
     )
+    val scrollState = rememberScrollState()
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
@@ -340,6 +342,7 @@ fun ColorSelector(
     onColorSelected: (String?) -> Unit,
     allowDefault: Boolean
 ) {
+    val scrollState = rememberScrollState()
     // دریافت رنگ‌ها از پالت اصلی برنامه
     val colors = listOf(
         ReaderPaper,
@@ -375,7 +378,8 @@ fun ColorSelector(
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(12.dp)
-            .horizontalScroll(rememberScrollState()),
+            .horizontalScroll(scrollState)
+            .dragToHorizontalScroll(scrollState),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
