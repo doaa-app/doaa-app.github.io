@@ -2,7 +2,7 @@
 
 // با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بدم.
 const CACHE_PREFIX = "doaa-app-";
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v7";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // پسوند منابع ثابت برنامه
