@@ -249,7 +249,7 @@ fun SettingsScreen(
                         HorizontalDivider()
 
                         // انتخاب رنگ پس‌زمینه مطالعه
-                        SettingGroup(title = "رنگ پس‌زمینه متن") {
+                        SettingGroup(title = "رنگ پس‌زمینه متن ⟵") {
                             ColorSelector(
                                 selectedColor = readerSettings.backgroundColor,
                                 onColorSelected = {

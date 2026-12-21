@@ -506,7 +506,7 @@ fun TextStyleSettings(
         }
 
         // انتخاب رنگ متن.
-        SettingGroup(title = "رنگ متن") {
+        SettingGroup(title = "رنگ متن ⟵") {
             ColorSelector(
                 selectedColor = style.textColor,
                 onColorSelected = {
