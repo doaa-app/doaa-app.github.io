@@ -381,6 +381,7 @@ private fun categoryTitle(type: String?): String {
         "hirz" -> "حرز ها و تعویذات"
         "adab" -> "آداب و اعمال دینی"
         "surah" -> "سوره ها و آیات منتخب"
+        "sahifa_sajjadiya" -> "صحیفه سجادیه"
         "hadith" -> "احادیث"
         else -> "دسته‌بندی"
     }
