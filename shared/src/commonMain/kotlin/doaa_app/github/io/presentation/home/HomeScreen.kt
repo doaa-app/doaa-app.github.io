@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import doaa_app.github.io.presentation.component.glass.GlassCard
@@ -123,6 +124,7 @@ fun HomeScreen(
                                     Text(
                                         text = result.third,
                                         style = MaterialTheme.typography.titleMedium,
+                                        textAlign = TextAlign.End,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp,
                                         color = MaterialTheme.colorScheme.onSurface

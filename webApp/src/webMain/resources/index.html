@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -26,6 +27,9 @@
         #auth-error {
             color: #b42318;
             display: none;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            direction: rtl;
         }
 
         #auth-loader {
@@ -56,8 +60,10 @@
 <script>
     let applicationStarting = false;
 
-    // نمایش خطای ورود یا بارگذاری برنامه
-    function showAuthError(message) {
+    // ثبت و نمایش خطاهای تشخیصی
+    function showAuthError(message, details = "") {
+        console.error("[Doaa] Authentication Error:", message, details);
+
         const loader = document.getElementById("auth-loader");
         const authMessage = document.getElementById("auth-message");
         const errorElement = document.getElementById("auth-error");
@@ -66,12 +72,15 @@
         if (authMessage) authMessage.style.display = "none";
 
         if (errorElement) {
-            errorElement.textContent = message;
+            errorElement.textContent = details
+                ? message + "\n\nجزئیات:\n" + details
+                : message;
+
             errorElement.style.display = "block";
         }
     }
 
-    // شروع برنامه فقط پس از تأیید موفق احراز هویت
+    // شروع برنامه فقط پس از تایید موفق احراز هویت
     function startApplication() {
         if (applicationStarting) return;
 
@@ -93,7 +102,8 @@
             applicationStarting = false;
 
             showAuthError(
-                "بارگذاری برنامه با مشکل مواجه شد. لطفاً دوباره تلاش کنید."
+                "بارگذاری برنامه با مشکل مواجه شد.",
+                "فایل webApp.js بارگذاری نشد. اتصال اینترنت یا کش برنامه را بررسی کنید."
             );
         };
 
@@ -102,26 +112,27 @@
 
     // دریافت و اعتبارسنجی اطلاعات ورود ایتا
     async function authenticateWithEitaa() {
-    const hostname = window.location.hostname;
+        const hostname = window.location.hostname;
 
-    const isLocalDevelopment =
-        hostname === "localhost" ||
-        hostname === "127.0.0.1" ||
-        hostname === "::1" ||
-        hostname === "[::1]";
+        const isLocalDevelopment =
+            hostname === "localhost" ||
+            hostname === "127.0.0.1" ||
+            hostname === "::1" ||
+            hostname === "[::1]";
 
-    if (isLocalDevelopment) {
-        console.info("[Doaa] Local development: authentication skipped.");
-        startApplication();
-        return;
-    }
+        if (isLocalDevelopment) {
+            console.info("[Doaa] Local development: authentication skipped.");
+            startApplication();
+            return;
+        }
 
         try {
             const initData = window.Eitaa?.WebApp?.initData;
 
             if (!initData) {
                 showAuthError(
-                    "لطفاً برنامک دعا را از داخل محیط ایتا باز کنید."
+                    "لطفا برنامک دعا را از داخل محیط ایتا باز کنید.",
+                    "اطلاعات initData از SDK ایتا دریافت نشد."
                 );
                 return;
             }
@@ -140,23 +151,40 @@
                 }
             );
 
-            const result = await response.json();
+            const responseText = await response.text();
 
-            if (!response.ok || result.ok !== true) {
+            console.info("[Doaa] Auth HTTP Status:", response.status);
+            console.info("[Doaa] Auth Response:", responseText);
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch {
                 showAuthError(
-                    result.error === "EXPIRED_AUTH"
-                        ? "اعتبار اطلاعات ورود منقضی شده است. لطفاً برنامک را دوباره باز کنید."
-                        : "تأیید هویت انجام نشد. لطفاً دوباره وارد برنامک شوید."
+                    "پاسخ سرور قابل پردازش نیست.",
+                    "HTTP Status: " + response.status +
+                    "\nResponse: " + responseText.slice(0, 1000)
                 );
                 return;
             }
 
-            // فقط پس از تأیید سرور، برنامه اجرا می‌شود
+            if (!response.ok || result.ok !== true) {
+                showAuthError(
+                    "تایید هویت انجام نشد.",
+                    "HTTP Status: " + response.status +
+                    "\nServer Error: " + (result.error || "UNKNOWN_ERROR")
+                );
+                return;
+            }
+
+            // فقط پس از تایید سرور، برنامه اجرا می‌شود
             startApplication();
 
-        } catch {
+        } catch (error) {
             showAuthError(
-                "ارتباط با سرور احراز هویت برقرار نشد. اتصال اینترنت را بررسی کنید."
+                "ارتباط با سرور احراز هویت برقرار نشد.",
+                error?.name + ": " + error?.message
             );
         }
     }
@@ -174,9 +202,10 @@
     }
 
     // شروع احراز هویت بدون انتظار برای ثبت Service Worker
-    authenticateWithEitaa().catch(() => {
+    authenticateWithEitaa().catch((error) => {
         showAuthError(
-            "در فرایند احراز هویت خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید."
+            "در فرایند احراز هویت خطای غیرمنتظره‌ای رخ داد.",
+            error?.name + ": " + error?.message
         );
     });
 </script>

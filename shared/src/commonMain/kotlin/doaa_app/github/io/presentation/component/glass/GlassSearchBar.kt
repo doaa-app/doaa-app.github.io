@@ -85,7 +85,8 @@ fun GlassSearchBar(
                 textAlign = TextAlign.Right
             ),
             keyboardOptions = KeyboardOptions(
-                imeAction = ImeAction.Done
+                imeAction = ImeAction.Done,
+                showKeyboardOnFocus = true
             ),
             keyboardActions = KeyboardActions(
                 onDone = {
