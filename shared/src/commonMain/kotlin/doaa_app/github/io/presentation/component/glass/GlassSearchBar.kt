@@ -37,7 +37,21 @@ import doaa_app.shared.generated.resources.ic_search
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.input.ImeAction
 
+
+// نمایش نوار جست‌وجو متناسب با پلتفرم.
+@Composable
+expect fun GlassSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "جست‌وجو در دعا ها..."
+)
+
+
+
+
 // نوار جست‌وجوی شیشه‌ای
+/*
 @Composable
 fun GlassSearchBar(
     query: String,
@@ -108,9 +122,6 @@ fun GlassSearchBar(
                     contentDescription = "جست‌وجو",
                     modifier = Modifier
                         .padding(start = 4.dp)
-                        .clickable {
-                            closeKeyboard()
-                        }
                         .size(30.dp)
                 )
             },
@@ -129,3 +140,4 @@ fun GlassSearchBar(
         )
     }
 }
+*/

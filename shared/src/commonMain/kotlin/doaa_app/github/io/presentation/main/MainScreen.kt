@@ -298,7 +298,7 @@ fun MainScreen(
                         placeholder = if (isCategory) {
                             "جست‌وجو در ${categoryTitle(backStackEntry?.toRoute<AppRoute.Category>()?.type)}..."
                         } else {
-                            "جست‌وجو در دسته‌بندی‌ها..."
+                            "جست‌وجو در دسته ‌بندی‌ ها..."
                         }
                     )
                 }
