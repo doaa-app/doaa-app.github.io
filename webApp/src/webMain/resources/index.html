@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -58,6 +57,9 @@
 </div>
 
 <script>
+    const AUTH_API_URL =
+        "https://doaa-auth.sadegh0it-lh0za.arvanedge.ir/";
+
     let applicationStarting = false;
 
     // ثبت و نمایش خطاهای تشخیصی
@@ -137,13 +139,13 @@
                 return;
             }
 
-            // ارسال اطلاعات ورود برای اعتبارسنجی سمت سرور
+            // ارسال اطلاعات ورود برای اعتبارسنجی سمت آروان
             const response = await fetch(
-                "https://doaa-auth.sadegh0it.workers.dev/",
+                AUTH_API_URL,
                 {
                     method: "POST",
                     headers: {
-                         "Content-Type": "text/plain;charset=UTF-8"
+                        "Content-Type": "application/json"
                     },
                     body: JSON.stringify({ initData }),
                     cache: "no-store",
@@ -201,7 +203,7 @@
         });
     }
 
-    // شروع احراز هویت بدون انتظار برای ثبت Service Worker
+    // شروع احراز هویت
     authenticateWithEitaa().catch((error) => {
         showAuthError(
             "در فرایند احراز هویت خطای غیرمنتظره‌ای رخ داد.",

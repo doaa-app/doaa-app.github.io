@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
 import doaa_app.github.io.core.theme.GlassBorder
@@ -31,6 +33,7 @@ import org.w3c.dom.HTMLInputElement
 
 
 // نمایش ورودی HTML واقعی با حفظ پس‌زمینه گلس.
+// نمایش ورودی HTML واقعی با حفظ ظاهر گلس و رنگ متن متناسب با تم.
 @Composable
 actual fun GlassSearchBar(
     query: String,
@@ -38,7 +41,15 @@ actual fun GlassSearchBar(
     modifier: Modifier,
     placeholder: String
 ) {
+    // نگهداری آخرین تابع تغییر متن.
     val latestOnQueryChange = rememberUpdatedState(onQueryChange)
+
+    // دریافت رنگ متن از تم فعال برنامه.
+    val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val textColorCss = buildString {
+        append("#")
+        append((textColor and 0xFFFFFF).toString(16).padStart(6, '0'))
+    }
 
     Box(
         modifier = modifier
@@ -60,7 +71,6 @@ actual fun GlassSearchBar(
                 shape = GlassShape
             )
     ) {
-
 
         // ایجاد ورودی واقعی HTML در لایه وب.
         HtmlElementView(
@@ -84,8 +94,9 @@ actual fun GlassSearchBar(
                         direction: rtl;
                         text-align: right;
                         font-family: inherit;
-                        font-size: 14px;
-                        color: inherit;
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: $textColorCss;
                         caret-color: #176B55;
                         -webkit-appearance: none;
                         appearance: none;
@@ -106,9 +117,11 @@ actual fun GlassSearchBar(
                 }
 
                 input.setAttribute("placeholder", placeholder)
+                input.style.color = textColorCss
             }
         )
-        // نمایش آیکون جست‌وجو در ابتدای ورودی.
+
+        // نمایش آیکون جست‌وجو در سمت راست ورودی.
         Image(
             painter = painterResource(Res.drawable.ic_search),
             contentDescription = "جست‌وجو",
