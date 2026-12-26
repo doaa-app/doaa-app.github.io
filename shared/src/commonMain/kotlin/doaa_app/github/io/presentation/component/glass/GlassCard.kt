@@ -28,7 +28,6 @@ import doaa_app.github.io.core.theme.GlassSurface
  * کارت شیشه‌ای مشترک برای استفاده در صفحات برنامه
  */
 
-// کارت شیشه‌ای با قابلیت حذف رنگ پس‌زمینه
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -82,7 +81,6 @@ fun GlassCard(
                 IconButton(
                     onClick = onFavoriteClick,
                     modifier = Modifier
-                        .align(AbsoluteAlignment.CenterLeft)
                 ) {
                     Icon(
                         imageVector = if (isFavorite) {

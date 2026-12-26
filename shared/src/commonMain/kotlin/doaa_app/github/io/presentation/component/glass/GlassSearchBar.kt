@@ -57,7 +57,10 @@ fun GlassSearchBar(
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
-        Box(
+
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
             modifier = modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -75,60 +78,53 @@ fun GlassSearchBar(
                     width = 1.dp,
                     color = GlassBorder,
                     shape = GlassShape
+                ),
+            singleLine = true,
+            shape = GlassShape,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                textAlign = TextAlign.Right
+            ),
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    closeKeyboard()
+                }
+            ),
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Right,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                 )
-        ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier
-                    .fillMaxSize(),
-                singleLine = true,
-                shape = GlassShape,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    textAlign = TextAlign.Right
-                ),
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        closeKeyboard()
-                    }
-                ),
-                placeholder = {
-                    Text(
-                        text = placeholder,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Right,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                    )
-                },
-                leadingIcon = {
-                    Image(
-                        painter = painterResource(Res.drawable.ic_search),
-                        contentDescription = "جست‌وجو",
-                        modifier = Modifier
-                            .padding(start = 4.dp)
-                            .clickable {
-                                closeKeyboard()
-                            }
-                            .size(30.dp)
-                    )
-                },
+            },
+            leadingIcon = {
+                Image(
+                    painter = painterResource(Res.drawable.ic_search),
+                    contentDescription = "جست‌وجو",
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .clickable {
+                            closeKeyboard()
+                        }
+                        .size(30.dp)
+                )
+            },
 
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                    focusedPlaceholderColor = Color.Transparent,
-                    unfocusedPlaceholderColor = Color.Transparent
-                )
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                focusedPlaceholderColor = Color.Transparent,
+                unfocusedPlaceholderColor = Color.Transparent
             )
-        }
+        )
     }
 }

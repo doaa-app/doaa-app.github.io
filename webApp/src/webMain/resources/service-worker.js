@@ -2,7 +2,7 @@
 
 // با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بدم.
 const CACHE_PREFIX = "doaa-app-";
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v16";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // پسوند منابع ثابت برنامه
@@ -71,6 +71,15 @@ async function cacheFirst(request) {
 
 // مدیریت درخواست‌های منابع ثابت
 self.addEventListener("fetch", (event) => {
+
+    // غیرفعال‌سازی کش در محیط توسعه
+    if (
+        self.location.hostname === "localhost" ||
+        self.location.hostname === "127.0.0.1"
+    ) {
+        return;
+    }
+
     const request = event.request;
     const url = new URL(request.url);
 

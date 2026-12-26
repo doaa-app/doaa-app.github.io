@@ -282,9 +282,9 @@ fun MainScreen(
                             bottom = 8.dp
                         ),
                         placeholder = if (isCategory) {
-                            "جست‌وجو در این دسته..."
+                            "جست‌وجو در ${categoryTitle(backStackEntry?.toRoute<AppRoute.Category>()?.type)}..."
                         } else {
-                            "جست‌وجو در دعا ها و دسته‌بندی‌ ها..."
+                            "جست‌وجو در دسته‌بندی‌ها..."
                         }
                     )
                 }
