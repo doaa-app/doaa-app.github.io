@@ -154,6 +154,7 @@ fun HomeScreen(
                                 Text(
                                     text = category.title,
                                     style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.End,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp,
                                     color = MaterialTheme.colorScheme.onSurface
