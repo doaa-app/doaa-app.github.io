@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -208,11 +209,24 @@ fun MainScreen(
         mutableStateOf(false)
     }
 
-    // بستن صفحه‌کلید هنگام تغییر مسیر
-    LaunchedEffect(destination) {
-        focusManager.clearFocus()
-        keyboardController?.hide()
+
+// جلوگیری از بستن فوکوس در اولین نمایش برنامه.
+    var hasInitializedDestination by remember {
+        mutableStateOf(false)
     }
+
+// بستن صفحه‌کلید فقط هنگام تغییر واقعی صفحه.
+    LaunchedEffect(destination) {
+        if (destination != null) {
+            if (hasInitializedDestination) {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+            } else {
+                hasInitializedDestination = true
+            }
+        }
+    }
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

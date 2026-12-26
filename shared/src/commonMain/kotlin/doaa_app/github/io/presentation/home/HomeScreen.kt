@@ -25,10 +25,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.presentation.component.glass.GlassCard
 import doaa_app.github.io.presentation.util.dragToVerticalScroll
 import doaa_app.github.io.presentation.util.matchesSearchQuery
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 // نمایش دسته‌بندی‌های اصلی کتابخانه
@@ -39,6 +41,9 @@ fun HomeScreen(
     searchQuery: String,
     viewModel: ContentViewModel = koinViewModel()
 ) {
+    // دریافت وضعیت علاقه‌مندی‌ها.
+    val favoritesRepository: FavoritesRepository = koinInject()
+    val favoriteItems by favoritesRepository.favorites.collectAsState()
     val contents by viewModel.contents.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val listState = rememberLazyListState()
@@ -106,6 +111,10 @@ fun HomeScreen(
                             items = searchResults,
                             key = { it.first + "_" + it.second }
                         ) { result ->
+                            // بررسی وضعیت علاقه‌مندی این محتوا.
+                            val isFavorite = favoriteItems.any {
+                                it.type == result.first && it.id == result.second
+                            }
                             GlassCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -115,23 +124,32 @@ fun HomeScreen(
                                             result.second,
                                             result.third
                                         )
-                                    }
+                                    },
+                                isFavorite = isFavorite,
+                                onFavoriteClick = {
+                                    favoritesRepository.toggle(
+                                        result.first,
+                                        result.second
+                                    )
+                                }
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth(),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text(
-                                        text = result.third,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        textAlign = TextAlign.End,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 18.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
+                                Text(
+                                    text = result.third,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.End,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                                 }
                             }
                         }
+
                     }
                 } else {
                     // نمایش دسته‌بندی‌ها در حالت عادی.
