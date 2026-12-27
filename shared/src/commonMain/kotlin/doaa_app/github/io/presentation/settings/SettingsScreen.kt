@@ -3,6 +3,7 @@ package doaa_app.github.io.presentation.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import doaa_app.github.io.core.theme.DarkPalettes
+import doaa_app.github.io.core.theme.DefaultDarkPaletteId
+import doaa_app.github.io.core.theme.DefaultLightPaletteId
+import doaa_app.github.io.core.theme.LightPalettes
 import doaa_app.github.io.data.model.ReaderDisplayMode
 import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.presentation.component.glass.GlassCard
@@ -35,13 +40,21 @@ import doaa_app.github.io.presentation.reader.readerFontFamily
 import doaa_app.github.io.presentation.reader.toComposeFontWeight
 import doaa_app.github.io.presentation.util.dragToVerticalScroll
 
-// نمایش صفحه تنظیمات برنامه
+/*
+ * نمایش تنظیمات مطالعه و مدیریت پالت‌های رنگی برنامه
+ */
 @Composable
 fun SettingsScreen(
     readerSettings: ReaderSettings,
-    onReaderSettingsChange: (ReaderSettings) -> Unit
+    onReaderSettingsChange: (ReaderSettings) -> Unit,
+    isDarkTheme: Boolean,
+    lightPaletteId: String,
+    darkPaletteId: String,
+    onLightPaletteChange: (String) -> Unit,
+    onDarkPaletteChange: (String) -> Unit
 ) {
     val settingsScrollState = rememberScrollState()
+
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
@@ -50,8 +63,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
-        )
-        {
+        ) {
             // پیش‌نمایش متن عربی و ترجمه فارسی
             SettingGroup(title = "پیش‌ نمایش متن") {
                 GlassCard(transparent = true) {
@@ -118,14 +130,105 @@ fun SettingsScreen(
                 }
             }
 
+            // محتوای قابل پیمایش تنظیمات
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(settingsScrollState)
                     .dragToVerticalScroll(settingsScrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
-            )
-            {
+            ) {
+
+                // انتخاب پالت‌های رنگی برنامه
+                // انتخاب پالت رنگی متناسب با تم فعال
+                GlassCard {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "رنگ‌بندی برنامه",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            Text(
+                                text = if (isDarkTheme) "تم تاریک" else "تم روشن",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        HorizontalDivider()
+
+                        if (isDarkTheme) {
+
+                            // انتخاب پالت تاریک
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                DarkPalettes.forEach { palette ->
+                                    FilterChip(
+                                        selected = darkPaletteId == palette.id,
+                                        onClick = {
+                                            onDarkPaletteChange(palette.id)
+                                        },
+                                        label = {
+                                            Text(palette.name)
+                                        }
+                                    )
+                                }
+                            }
+
+                            // بازگردانی پالت تاریک به حالت اولیه
+                            TextButton(
+                                onClick = {
+                                    onDarkPaletteChange(DefaultDarkPaletteId)
+                                }
+                            ) {
+                                Text("بازگشت به پیش‌فرض")
+                            }
+
+                        } else {
+
+                            // انتخاب پالت روشن
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                LightPalettes.forEach { palette ->
+                                    FilterChip(
+                                        selected = lightPaletteId == palette.id,
+                                        onClick = {
+                                            onLightPaletteChange(palette.id)
+                                        },
+                                        label = {
+                                            Text(palette.name)
+                                        }
+                                    )
+                                }
+                            }
+
+                            // بازگردانی پالت روشن به حالت اولیه
+                            TextButton(
+                                onClick = {
+                                    onLightPaletteChange(DefaultLightPaletteId)
+                                }
+                            ) {
+                                Text("بازگشت به پیش‌فرض")
+                            }
+                        }
+                    }
+                }
+
                 // تنظیمات مطالعه
                 GlassCard {
                     Column(
@@ -262,7 +365,6 @@ fun SettingsScreen(
                         }
                     }
                 }
-
             }
         }
     }

@@ -1,89 +1,122 @@
 package doaa_app.github.io.core.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 
+// حالت نمایش تم برنامه
 enum class ThemeMode {
     LIGHT,
-    DARK,
+    DARK
 }
 
-private val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = Color.White,
-    primaryContainer = LightSecondary,
-    onPrimaryContainer = LightText,
+// پیدا کردن پالت با شناسه و بازگشت به پالت پیش‌فرض همان حالت
+internal fun getAppPalette(
+    themeMode: ThemeMode,
+    paletteId: String
+): AppPalette {
+    val palettes = when (themeMode) {
+        ThemeMode.LIGHT -> LightPalettes
+        ThemeMode.DARK -> DarkPalettes
+    }
 
-    secondary = LightSecondary,
-    onSecondary = LightText,
-    secondaryContainer = LightSecondary,
-    onSecondaryContainer = LightText,
+    val defaultId = when (themeMode) {
+        ThemeMode.LIGHT -> DefaultLightPaletteId
+        ThemeMode.DARK -> DefaultDarkPaletteId
+    }
 
-    tertiary = LightAccent,
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF3E7CE),
-    onTertiaryContainer = Color(0xFF493518),
+    return palettes.firstOrNull { it.id == paletteId }
+        ?: palettes.first { it.id == defaultId }
+}
 
-    background = LightBackground,
-    onBackground = LightText,
+// تبدیل اطلاعات پالت به رنگ‌بندی تم روشن Material3
+private fun AppPalette.toLightColorScheme() = lightColorScheme(
+    primary = primary,
+    onPrimary = onPrimary,
+    primaryContainer = primaryContainer,
+    onPrimaryContainer = onPrimaryContainer,
 
-    surface = LightSurface,
-    onSurface = LightText,
-    surfaceVariant = LightSecondary,
-    onSurfaceVariant = Color(0xFF46564D),
+    secondary = secondary,
+    onSecondary = onSecondary,
+    secondaryContainer = secondary,
+    onSecondaryContainer = onSecondary,
 
-    outline = Color(0xFF78877D),
-    outlineVariant = Color(0xFFD5DED7),
+    tertiary = tertiary,
+    onTertiary = onTertiary,
+    tertiaryContainer = tertiaryContainer,
+    onTertiaryContainer = onTertiaryContainer,
+
+    background = background,
+    onBackground = onBackground,
+
+    surface = surface,
+    onSurface = onSurface,
+    surfaceVariant = surfaceVariant,
+    onSurfaceVariant = onSurfaceVariant,
+
+    outline = outline,
+    outlineVariant = outlineVariant,
 
     error = Color(0xFFBA1A1A),
     onError = Color.White
 )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = Color(0xFF00382A),
-    primaryContainer = DarkSecondary,
-    onPrimaryContainer = Color(0xFFB7EBD1),
+// تبدیل اطلاعات پالت به رنگ‌بندی تم تاریک Material3
+private fun AppPalette.toDarkColorScheme() = darkColorScheme(
+    primary = primary,
+    onPrimary = onPrimary,
+    primaryContainer = primaryContainer,
+    onPrimaryContainer = onPrimaryContainer,
 
-    secondary = DarkSecondary,
-    onSecondary = DarkText,
-    secondaryContainer = DarkSecondary,
-    onSecondaryContainer = DarkText,
+    secondary = secondary,
+    onSecondary = onSecondary,
+    secondaryContainer = secondary,
+    onSecondaryContainer = onSecondary,
 
-    tertiary = DarkAccent,
-    onTertiary = Color(0xFF3D2D0A),
-    tertiaryContainer = Color(0xFF59451D),
-    onTertiaryContainer = Color(0xFFF5DEA9),
+    tertiary = tertiary,
+    onTertiary = onTertiary,
+    tertiaryContainer = tertiaryContainer,
+    onTertiaryContainer = onTertiaryContainer,
 
-    background = DarkBackground,
-    onBackground = DarkText,
+    background = background,
+    onBackground = onBackground,
 
-    surface = DarkSurface,
-    onSurface = DarkText,
-    surfaceVariant = Color(0xFF344C40),
-    onSurfaceVariant = Color(0xFFC1D0C6),
+    surface = surface,
+    onSurface = onSurface,
+    surfaceVariant = surfaceVariant,
+    onSurfaceVariant = onSurfaceVariant,
 
-    outline = Color(0xFF899B8F),
-    outlineVariant = Color(0xFF465A4E),
+    outline = outline,
+    outlineVariant = outlineVariant,
 
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005)
 )
 
+// اعمال پالت انتخاب‌شده روی کل رابط کاربری برنامه
 @Composable
 fun AppTheme(
     themeMode: ThemeMode = ThemeMode.LIGHT,
+    paletteId: String = when (themeMode) {
+        ThemeMode.LIGHT -> DefaultLightPaletteId
+        ThemeMode.DARK -> DefaultDarkPaletteId
+    },
     content: @Composable () -> Unit
 ) {
+    val palette = getAppPalette(themeMode, paletteId)
+
+    val colorScheme = remember(themeMode, paletteId) {
+        when (themeMode) {
+            ThemeMode.LIGHT -> palette.toLightColorScheme()
+            ThemeMode.DARK -> palette.toDarkColorScheme()
+        }
+    }
+
     MaterialTheme(
-        colorScheme = when (themeMode) {
-            ThemeMode.LIGHT -> LightColorScheme
-            ThemeMode.DARK -> DarkColorScheme
-        },
+        colorScheme = colorScheme,
         typography = AppTypography.typography(),
         content = content
     )

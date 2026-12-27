@@ -30,7 +30,12 @@ fun AppNavigation(
     ) -> Unit,
     settingsScreen: @Composable (
         readerSettings: ReaderSettings,
-        onReaderSettingsChange: (ReaderSettings) -> Unit
+        onReaderSettingsChange: (ReaderSettings) -> Unit,
+        isDarkTheme: Boolean,
+        lightPaletteId: String,
+        darkPaletteId: String,
+        onLightPaletteChange: (String) -> Unit,
+        onDarkPaletteChange: (String) -> Unit
     ) -> Unit,
     categoryScreen: @Composable (
         type: String,
@@ -45,6 +50,11 @@ fun AppNavigation(
     readerSettings: ReaderSettings,
     searchQuery: String,
     onReaderSettingsChange: (ReaderSettings) -> Unit,
+    isDarkTheme: Boolean,
+    lightPaletteId: String,
+    darkPaletteId: String,
+    onLightPaletteChange: (String) -> Unit,
+    onDarkPaletteChange: (String) -> Unit,
     navController: NavHostController = rememberNavController(),
     historyRepository: HistoryRepository
 ) {
@@ -118,7 +128,12 @@ fun AppNavigation(
         composable<AppRoute.Settings> {
             settingsScreen(
                 readerSettings,
-                onReaderSettingsChange
+                onReaderSettingsChange,
+                isDarkTheme,
+                lightPaletteId,
+                darkPaletteId,
+                onLightPaletteChange,
+                onDarkPaletteChange
             )
         }
 

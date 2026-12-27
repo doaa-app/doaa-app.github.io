@@ -28,6 +28,8 @@ import doaa_app.github.io.core.navigation.AppNavigation
 import doaa_app.github.io.core.navigation.AppRoute
 import doaa_app.github.io.core.navigation.navigateToRoot
 import doaa_app.github.io.core.storage.AppStorage
+import doaa_app.github.io.core.theme.DefaultDarkPaletteId
+import doaa_app.github.io.core.theme.DefaultLightPaletteId
 import doaa_app.github.io.data.model.ReaderSettings
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.data.repository.HistoryRepository
@@ -64,7 +66,12 @@ fun MainScreen(
     ) -> Unit,
     settingsScreen: @Composable (
         readerSettings: ReaderSettings,
-        onReaderSettingsChange: (ReaderSettings) -> Unit
+        onReaderSettingsChange: (ReaderSettings) -> Unit,
+        isDarkTheme: Boolean,
+        lightPaletteId: String,
+        darkPaletteId: String,
+        onLightPaletteChange: (String) -> Unit,
+        onDarkPaletteChange: (String) -> Unit
     ) -> Unit,
     categoryScreen: @Composable (
         type: String,
@@ -77,7 +84,12 @@ fun MainScreen(
         readerSettings: ReaderSettings
     ) -> Unit,
     isDarkTheme: Boolean = false,
-    onThemeClick: () -> Unit = {}
+    onThemeClick: () -> Unit = {},
+    lightPaletteId: String,
+    darkPaletteId: String,
+    onLightPaletteChange: (String) -> Unit,
+    onDarkPaletteChange: (String) -> Unit
+
 ) {
 
     // دریافت ذخیره‌ساز محلی برنامه.
@@ -262,7 +274,15 @@ fun MainScreen(
                         }
                     },
                     onResetClick = {
+                        // بازگردانی تنظیمات مطالعه به حالت اولیه
                         readerSettingsRepository.reset()
+
+                        // بازگردانی پالت تم فعال به پیش‌فرض خودش
+                        if (isDarkTheme) {
+                            onDarkPaletteChange(DefaultDarkPaletteId)
+                        } else {
+                            onLightPaletteChange(DefaultLightPaletteId)
+                        }
                     }
                 )
 
@@ -363,7 +383,14 @@ fun MainScreen(
                 },
                 contentDetailScreen = contentDetailScreen,
                 readerSettings = readerSettings,
-                historyRepository = historyRepository
+                historyRepository = historyRepository,
+
+                // انتقال وضعیت تم و پالت‌ها به صفحه تنظیمات
+                isDarkTheme = isDarkTheme,
+                lightPaletteId = lightPaletteId,
+                darkPaletteId = darkPaletteId,
+                onLightPaletteChange = onLightPaletteChange,
+                onDarkPaletteChange = onDarkPaletteChange
             )
         }
     }
