@@ -112,6 +112,63 @@
         document.body.appendChild(script);
     }
 
+    // ارسال مستقل درخواست پیام خوشامدگویی
+    async function requestWelcome(initData) {
+        try {
+            const response = await fetch(AUTH_API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: "welcome",
+                    initData
+                }),
+                cache: "no-store",
+                credentials: "omit"
+            });
+
+            const responseText = await response.text();
+
+            console.info(
+                "[Doaa] Welcome HTTP Status:",
+                response.status
+            );
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                console.error(
+                    "[Doaa] Welcome Invalid Response:",
+                    responseText.slice(0, 500)
+                );
+                return;
+            }
+
+            if (!response.ok || result.ok !== true) {
+                console.error(
+                    "[Doaa] Welcome Request Failed:",
+                    result.error || "UNKNOWN_ERROR"
+                );
+                return;
+            }
+
+            console.info(
+                "[Doaa] Welcome Result:",
+                result.status || "REQUEST_ACCEPTED"
+            );
+
+        } catch (error) {
+            console.error(
+                "[Doaa] Welcome Network Error:",
+                error?.name,
+                error?.message
+            );
+        }
+    }
+
     // دریافت و اعتبارسنجی اطلاعات ورود ایتا
     async function authenticateWithEitaa() {
         const hostname = window.location.hostname;
@@ -123,7 +180,10 @@
             hostname === "[::1]";
 
         if (isLocalDevelopment) {
-            console.info("[Doaa] Local development: authentication skipped.");
+            console.info(
+                "[Doaa] Local development: authentication skipped."
+            );
+
             startApplication();
             return;
         }
@@ -139,24 +199,23 @@
                 return;
             }
 
-            // ارسال اطلاعات ورود برای اعتبارسنجی سمت آروان
-            const response = await fetch(
-                AUTH_API_URL,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ initData }),
-                    cache: "no-store",
-                    credentials: "omit"
-                }
-            );
+            // درخواست اول: اعتبارسنجی ورود
+            const response = await fetch(AUTH_API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ initData }),
+                cache: "no-store",
+                credentials: "omit"
+            });
 
             const responseText = await response.text();
 
-            console.info("[Doaa] Auth HTTP Status:", response.status);
-            console.info("[Doaa] Auth Response:", responseText);
+            console.info(
+                "[Doaa] Auth HTTP Status:",
+                response.status
+            );
 
             let result;
 
@@ -175,13 +234,19 @@
                 showAuthError(
                     "تایید هویت انجام نشد.",
                     "HTTP Status: " + response.status +
-                    "\nServer Error: " + (result.error || "UNKNOWN_ERROR")
+                    "\nServer Error: " +
+                    (result.error || "UNKNOWN_ERROR")
                 );
                 return;
             }
 
-            // فقط پس از تایید سرور، برنامه اجرا می‌شود
+            console.info("[Doaa] Authentication Successful.");
+
+            // اجرای فوری برنامه پس از تایید ورود
             startApplication();
+
+            // درخواست دوم مستقل از اجرای برنامه
+            void requestWelcome(initData);
 
         } catch (error) {
             showAuthError(
@@ -199,7 +264,10 @@
         navigator.serviceWorker.register("./service-worker.js", {
             scope: "./"
         }).catch((error) => {
-            console.warn("ثبت Service Worker ناموفق بود:", error);
+            console.warn(
+                "ثبت Service Worker ناموفق بود:",
+                error
+            );
         });
     }
 
