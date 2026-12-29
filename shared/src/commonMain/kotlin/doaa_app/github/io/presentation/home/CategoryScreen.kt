@@ -25,15 +25,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import doaa_app.github.io.data.repository.ContentSearchEngine
 import doaa_app.github.io.data.repository.FavoritesRepository
 import doaa_app.github.io.presentation.component.glass.GlassCard
 import doaa_app.github.io.presentation.util.dragToVerticalScroll
-import doaa_app.github.io.presentation.util.matchesSearchQuery
 import doaa_app.github.io.presentation.viewmodel.ContentViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-
-// نمایش محتواهای یک دسته‌بندی
 
 /**
  * نمایش محتواهای یک دسته‌بندی با قابلیت جست‌وجوی محدود به همان دسته.
@@ -60,11 +58,23 @@ fun CategoryScreen(
 
     val category = contents.firstOrNull { it.type == type }
 
-    // فیلترکردن آیتم‌های همین دسته بر اساس عنوان.
-    val searchResults = remember(category, searchQuery) {
-        category?.items?.filter { item ->
-            matchesSearchQuery(item.title, searchQuery)
-        }.orEmpty()
+    // ساخت موتور جست‌وجو با استفاده از محتوای بارگذاری‌شده.
+    val searchEngine = remember(contents) {
+        ContentSearchEngine(contents)
+    }
+
+// جست‌وجو فقط در دسته‌ی جاری.
+    val searchResults = remember(searchEngine, searchQuery, type) {
+        searchEngine.search(
+            query = searchQuery,
+            categoryType = type
+        )
+    }
+    // بازگشت به ابتدای فهرست پس از پاک شدن جست‌وجو.
+    LaunchedEffect(searchQuery) {
+        if (searchQuery.isBlank()) {
+            listState.scrollToItem(0)
+        }
     }
 
     when {
@@ -100,6 +110,7 @@ fun CategoryScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 if (searchResults.isEmpty()) {
                     // نمایش پیام در صورت پیدا نشدن نتیجه.
                     item {
@@ -113,50 +124,69 @@ fun CategoryScreen(
                                 text = if (searchQuery.isBlank()) {
                                     "محتوایی برای نمایش در این دسته وجود ندارد."
                                 } else {
-                                    "محتوایی با این عنوان در این دسته پیدا نشد."
+                                    "محتوایی با این عبارت در این دسته پیدا نشد."
                                 }
                             )
                         }
                     }
                 } else {
-                    // نمایش آیتم‌های دسته‌بندی یا نتایج جست‌وجو.
+                    // نمایش نتایج جست‌وجو در دسته‌ی جاری.
                     items(
                         items = searchResults,
-                        key = { it.id }
-                    ) { item ->
+                        key = { "${it.type}_${it.itemId}" },
+                        contentType = { "search_result" }
+                    ) { result ->
 
                         val isFavorite = favoriteItems.any {
-                            it.type == type && it.id == item.id
+                            it.type == result.type && it.id == result.itemId
                         }
 
                         GlassCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    onOpenContent(type, item.id, item.title)
+                                    onOpenContent(
+                                        result.type,
+                                        result.itemId,
+                                        result.itemTitle
+                                    )
                                 },
                             isFavorite = isFavorite,
                             onFavoriteClick = {
-                                favoritesRepository.toggle(type, item.id)
+                                favoritesRepository.toggle(
+                                    result.type,
+                                    result.itemId
+                                )
                             }
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
+                                // نمایش عنوان محتوا.
                                 Text(
-                                    text = item.title,
+                                    text = result.itemTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     textAlign = TextAlign.End,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+
+                                // نمایش متن عربی منطبق با جست‌وجو.
+                                result.matchedText?.let { matchedText ->
+                                    Text(
+                                        text = matchedText,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 2,
+
+                                    )
+                                }
                             }
                         }
                     }
                 }
+
             }
         }
     }
