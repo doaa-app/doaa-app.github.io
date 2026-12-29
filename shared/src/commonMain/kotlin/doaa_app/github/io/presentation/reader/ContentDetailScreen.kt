@@ -1,4 +1,3 @@
-
 package doaa_app.github.io.presentation.reader
 
 import androidx.compose.foundation.background
@@ -177,12 +176,30 @@ fun ContentDetailScreen(
                                 Spacer(Modifier.height(8.dp))
                             }
 
-                            // نمایش بخش با تنظیمات اختصاصی مطالعه.
-                            SectionContent(
-                                section = section,
-                                showTitle = type != "hadith",
-                                readerSettings = readerSettings
-                            )
+                            // نمایش عنوان شمارنده.
+                            if (section.type == "tr") {
+                                Text(
+                                    text = "شمارنده",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // نمایش بخش متناسب با نوع آن.
+                            if (section.type == "tr") {
+                                ReaderTracker(
+                                    contentType = type,
+                                    contentId = id,
+                                    label = section.text
+                                )
+                            } else {
+                                SectionContent(
+                                    section = section,
+                                    showTitle = type != "hadith",
+                                    readerSettings = readerSettings
+                                )
+                            }
                         }
                     }
 
