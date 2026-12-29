@@ -58,9 +58,74 @@
 
 <script>
     const AUTH_API_URL =
-         "https://doaa-auth.sadegh0it.workers.dev/";
+        "https://doaa-auth.sadegh0it.workers.dev/";
 
     let applicationStarting = false;
+
+    // مدیریت به‌روزرسانی Service Worker
+    function registerServiceWorker() {
+        if (
+            !("serviceWorker" in navigator) ||
+            location.hostname !== "doaa-app.github.io"
+        ) {
+            return;
+        }
+
+        // تشخیص وجود نسخه قبلی کنترل‌کننده صفحه
+        const hadPreviousController =
+            !!navigator.serviceWorker.controller;
+
+        let refreshing = false;
+
+        // بارگذاری مجدد فقط هنگام جایگزینی نسخه قبلی
+        navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => {
+                if (!hadPreviousController || refreshing) {
+                    return;
+                }
+
+                refreshing = true;
+
+                console.info(
+                    "[Doaa] New application version activated."
+                );
+
+                window.location.reload();
+            }
+        );
+
+        // ثبت Service Worker و بررسی نسخه جدید
+        navigator.serviceWorker.register(
+            "./service-worker.js",
+            {
+                scope: "./",
+                updateViaCache: "none"
+            }
+        ).then((registration) => {
+
+            console.info(
+                "[Doaa] Service Worker registered."
+            );
+
+            // بررسی صریح نسخه جدید
+            return registration.update();
+
+        }).then(() => {
+
+            console.info(
+                "[Doaa] Service Worker update check completed."
+            );
+
+        }).catch((error) => {
+
+            console.warn(
+                "[Doaa] Service Worker registration failed:",
+                error
+            );
+
+        });
+    }
 
     // ثبت و نمایش خطاهای تشخیصی
     function showAuthError(message, details = "") {
@@ -256,20 +321,8 @@
         }
     }
 
-    // ثبت Service Worker فقط در نسخه انتشار
-    if (
-        "serviceWorker" in navigator &&
-        location.hostname === "doaa-app.github.io"
-    ) {
-        navigator.serviceWorker.register("./service-worker.js", {
-            scope: "./"
-        }).catch((error) => {
-            console.warn(
-                "ثبت Service Worker ناموفق بود:",
-                error
-            );
-        });
-    }
+    // بررسی و ثبت Service Worker
+    registerServiceWorker();
 
     // شروع احراز هویت
     authenticateWithEitaa().catch((error) => {

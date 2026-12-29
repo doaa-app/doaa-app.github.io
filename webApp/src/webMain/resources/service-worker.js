@@ -1,13 +1,18 @@
 /* مدیریت کش منابع ثابت برنامک دعا */
 
-// با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بدم.
+// با هر انتشار نسخه جدید برنامه، این مقدار را تغییر بده.
 const CACHE_PREFIX = "doaa-app-";
-const CACHE_VERSION = "v23";
+const CACHE_VERSION = "v25";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // پسوند منابع ثابت برنامه
 const STATIC_EXTENSIONS =
     /\.(?:js|wasm|css|json|ttf|woff2?|otf|png|jpe?g|svg|webp|ico|xml)$/i;
+
+// فعال‌سازی فوری نسخه جدید Service Worker
+self.addEventListener("install", (event) => {
+    event.waitUntil(self.skipWaiting());
+});
 
 // فعال‌سازی نسخه جدید و پاک‌سازی کش‌های قدیمی
 self.addEventListener("activate", (event) => {
@@ -24,6 +29,9 @@ self.addEventListener("activate", (event) => {
                     )
                     .map((name) => caches.delete(name))
             );
+
+            // اعمال Service Worker جدید روی صفحه‌های باز
+            await self.clients.claim();
         })()
     );
 });
@@ -83,8 +91,8 @@ self.addEventListener("fetch", (event) => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // HTML، درخواست‌های احراز هویت و سایر درخواست‌ها
-    // مستقیماً توسط مرورگر مدیریت می‌شوند.
+    // HTML، احراز هویت و سایر درخواست‌ها
+    // مستقیما توسط مرورگر مدیریت می‌شوند.
     if (!isCacheableRequest(request, url)) {
         return;
     }
